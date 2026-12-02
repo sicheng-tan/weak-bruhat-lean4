@@ -1,0 +1,25 @@
+# Lake & Lean build artifacts
+.lake/
+build/
+*.olean
+*.ilean
+*.ir
+*.c
+*.o
+*.trace
+*.hash
+*.log
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+
+# Local research / sync scripts unrelated to the standalone formalization
+sync_from_mathlib4.py
+**/sync_from_mathlib4.py
+acg_agent_methodology.md
+**/acg_agent_methodology.md
