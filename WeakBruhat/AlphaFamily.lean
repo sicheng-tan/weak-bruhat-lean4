@@ -21,7 +21,8 @@ Main theorems proved with zero `sorry`, zero `native_decide`, standard axioms on
     = [2]_q [3]_q [5]_q \cdots [2k+3]_q.$$
 * `isSimple_alphaPerm` (`k ≥ 1`), `not_isSeparable_alphaPerm` (`k ≥ 1`),
   `not_involution_alphaPerm` (`k ≥ 1`), `not_rcInvolution_alphaPerm` (`k ≥ 1`),
-  `not_isSelfDualLowerInterval_alphaPerm` (`k = 1 ∨ 3 ≤ k`, via `adjPosDescentCount = k - 1 ≠ 1 = adjValDescentCount`).
+  `not_isSelfDualLowerInterval_alphaPerm` (`k ≥ 1`: `k = 2` via rank-1 up-degree profile at
+  degree `5`, and `k = 1 ∨ k ≥ 3` via `adjPosDescentCount = k - 1 ≠ 1 = adjValDescentCount`).
 * `dividesQFact_alphaPerm` (**26(b)**), `isCyclotomicProduct_alphaPerm` (**26(c)**),
   `isRankSymmetric_alphaPerm` (**26(a)**), `isRankSymmetricUnimodal_alphaPerm` (**Unimodal**).
 -/
@@ -481,14 +482,17 @@ public theorem adjPosDescentCount_alphaPerm {k : ℕ} (hk : 1 ≤ k) :
               exact ⟨i.val - (k + 4), Finset.mem_range.mpr (by omega), Fin.ext (by dsimp; omega)⟩
     _ = k - 1 := Finset.card_range _
 
-/-- Non-self-duality of `Λ_{α_k}` for `k = 1` (`S_7` Orbit #1) and every `k ≥ 3` (`n ≥ 11`). -/
-public theorem not_isSelfDualLowerInterval_alphaPerm {k : ℕ} (hk : k = 1 ∨ 3 ≤ k) :
+/-- Non-self-duality of `Λ_{α_k}` for EVERY `k ≥ 1`:
+`k = 2` (`n = 9`) is separated by the rank-1 atom up-degree count at degree `5` (`0 ≠ 1`),
+and `k = 1 ∨ 3 ≤ k` is separated by `adjPosDescentCount = k - 1 ≠ 1 = adjValDescentCount`. -/
+public theorem not_isSelfDualLowerInterval_alphaPerm {k : ℕ} (hk : 1 ≤ k) :
     ¬ IsSelfDualLowerInterval (alphaPerm k) := by
-  intro hsd
-  have hk1 : 1 ≤ k := by omega
-  have heq := adjPosDescentCount_eq_val_of_isSelfDualLowerInterval hsd
-  rw [adjPosDescentCount_alphaPerm hk1, adjValDescentCount_alphaPerm hk1] at heq
-  omega
+  rcases (by omega : k = 2 ∨ (k = 1 ∨ 3 ≤ k)) with rfl | hk'
+  · exact not_isSelfDualLowerInterval_of_valDescentUpDegCountB_ne 5 (by decide)
+  · intro hsd
+    have heq := adjPosDescentCount_eq_val_of_isSelfDualLowerInterval hsd
+    rw [adjPosDescentCount_alphaPerm hk, adjValDescentCount_alphaPerm hk] at heq
+    omega
 
 /-! ## Section 3: Exact uniform 4-element `insertFin` bijection & `rankGenLower_alphaPerm` -/
 

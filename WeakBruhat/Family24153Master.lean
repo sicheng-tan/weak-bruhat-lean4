@@ -781,6 +781,91 @@ private lemma mem_invSet_omega24153KAC (k' a c : ℕ) {x y : Fin (a + c + 2 * k'
       rw [tupAt_lt _ hidx]
       exact ⟨h1, h2, h3, by simp; omega⟩
 
+/-- Block sizes realizing `omega24153KAC k' a c` as `perm24153[id_{k'+1}, id_1, id_a, id_{k'+1}, id_c]`. -/
+public def size24153KAC (k' a c : ℕ) : Fin 5 → ℕ := ![k' + 1, 1, a, k' + 1, c]
+
+/-- Total size of `size24153KAC k' a c`. -/
+public lemma sum_size24153KAC (k' a c : ℕ) :
+    (∑ r : Fin 5, size24153KAC k' a c r) = a + c + 2 * k' + 3 := by
+  simp [size24153KAC, Fin.sum_univ_five]; omega
+
+private lemma mem_invSet_castPerm_kac {m n : ℕ} (h : m = n) (π : Perm (Fin m)) (x y : Fin n) :
+    (x, y) ∈ invSet (castPerm h π) ↔ (finCongr h.symm x, finCongr h.symm y) ∈ invSet π := by
+  rw [mem_invSet_mk, mem_invSet_mk]
+  change (x < y ∧ finCongr h (π.symm (finCongr h.symm y)) <
+      finCongr h (π.symm (finCongr h.symm x))) ↔
+    finCongr h.symm x < finCongr h.symm y ∧
+      π.symm (finCongr h.symm y) < π.symm (finCongr h.symm x)
+  simp only [Fin.lt_def, finCongr_apply, Fin.val_cast]
+
+private lemma mem_invSet_perm24153_kac (a b : Fin 5) :
+    (a, b) ∈ invSet perm24153 ↔
+      (a.val = 0 ∧ b.val = 1) ∨ (a.val = 0 ∧ b.val = 3) ∨
+      (a.val = 2 ∧ b.val = 3) ∨ (a.val = 2 ∧ b.val = 4) := by
+  fin_cases a <;> fin_cases b <;> decide
+
+private lemma valBlockEquiv_24153KAC_val (k' a c : ℕ) (v : Fin 5)
+    (j : Fin (size24153KAC k' a c (perm24153.symm v))) :
+    (valBlockEquiv perm24153 (size24153KAC k' a c) ⟨v, j⟩).val =
+      match v with
+      | ⟨0, _⟩ => j.val
+      | ⟨1, _⟩ => a + j.val
+      | ⟨2, _⟩ => a + k' + 1 + j.val
+      | ⟨3, _⟩ => a + k' + 1 + c + j.val
+      | ⟨4, _⟩ => a + k' + 2 + c + j.val := by
+  change (finSigmaFinEquiv (n := fun u ↦ size24153KAC k' a c (perm24153.symm u)) ⟨v, j⟩ : ℕ) = _
+  rw [finSigmaFinEquiv_apply]
+  have h0 : perm24153.symm 0 = 2 := by decide
+  have h1 : perm24153.symm 1 = 0 := by decide
+  have h2 : perm24153.symm 2 = 4 := by decide
+  have h3 : perm24153.symm 3 = 1 := by decide
+  match v with
+  | ⟨0, _⟩ => simp
+  | ⟨1, _⟩ => simp [size24153KAC, h0]
+  | ⟨2, _⟩ => simp [Fin.sum_univ_succ, size24153KAC, h0, h1]; omega
+  | ⟨3, _⟩ => simp [Fin.sum_univ_succ, size24153KAC, h0, h1, h2]; omega
+  | ⟨4, _⟩ => simp [Fin.sum_univ_succ, size24153KAC, h0, h1, h2, h3]; omega
+
+private lemma size24153KAC_symm (k' a c : ℕ) (v : Fin 5) :
+    size24153KAC k' a c (perm24153.symm v) =
+      match v with
+      | ⟨0, _⟩ => a | ⟨1, _⟩ => k' + 1 | ⟨2, _⟩ => c | ⟨3, _⟩ => 1 | ⟨4, _⟩ => k' + 1 := by
+  have h0 : perm24153.symm 0 = 2 := by decide
+  have h1 : perm24153.symm 1 = 0 := by decide
+  have h2 : perm24153.symm 2 = 4 := by decide
+  have h3 : perm24153.symm 3 = 1 := by decide
+  have h4 : perm24153.symm 4 = 3 := by decide
+  fin_cases v <;> simp [size24153KAC, h0, h1, h2, h3, h4]
+
+/-- `omega24153KAC k' a c` equals the identity inflation
+`perm24153[id_{k'+1}, id_1, id_a, id_{k'+1}, id_c]`. -/
+public theorem omega24153KAC_eq_inflateIdPerm (k' a c : ℕ) :
+    omega24153KAC k' a c =
+      castPerm (sum_size24153KAC k' a c) (inflateIdPerm perm24153 (size24153KAC k' a c)) := by
+  apply invSet_inj
+  ext ⟨x, y⟩
+  obtain ⟨⟨v₁, j₁⟩, hx⟩ := (valBlockEquiv perm24153 (size24153KAC k' a c)).surjective
+    (finCongr (sum_size24153KAC k' a c).symm x)
+  obtain ⟨⟨v₂, j₂⟩, hy⟩ := (valBlockEquiv perm24153 (size24153KAC k' a c)).surjective
+    (finCongr (sum_size24153KAC k' a c).symm y)
+  have hxval : x.val = (valBlockEquiv perm24153 (size24153KAC k' a c) ⟨v₁, j₁⟩).val := by
+    simpa only [finCongr_apply, Fin.val_cast] using (congrArg Fin.val hx).symm
+  have hyval : y.val = (valBlockEquiv perm24153 (size24153KAC k' a c) ⟨v₂, j₂⟩).val := by
+    simpa only [finCongr_apply, Fin.val_cast] using (congrArg Fin.val hy).symm
+  rw [mem_invSet_castPerm_kac, ← hx, ← hy, inflateIdPerm, mem_invSet_inflatePerm]
+  have hnone : ¬ ∃ h : v₁ = v₂,
+      (j₁.cast (by rw [h]), j₂) ∈ invSet (1 : Perm (Fin (size24153KAC k' a c (perm24153.symm v₂)))) := by
+    rintro ⟨_, hmem⟩
+    rw [mem_invSet_mk] at hmem
+    change _ < j₂ ∧ j₂ < _ at hmem
+    exact asymm hmem.1 hmem.2
+  rw [or_iff_left hnone, mem_invSet_omega24153KAC, mem_invSet_perm24153_kac]
+  have hj1 := lt_of_lt_of_eq j₁.isLt (size24153KAC_symm k' a c v₁)
+  have hj2 := lt_of_lt_of_eq j₂.isLt (size24153KAC_symm k' a c v₂)
+  rw [valBlockEquiv_24153KAC_val] at hxval hyval
+  rw [hxval, hyval]
+  fin_cases v₁ <;> fin_cases v₂ <;> dsimp at hj1 hj2 ⊢ <;> omega
+
 private lemma kacStatePerm_weakLE (k' a c : ℕ) (lam : MonoTuple a (k' + 1))
     (mu : MonoTuple c (k' + 1)) (t : ℕ)
     (ht : t ≤ (lam.1 ⟨0, Nat.zero_lt_succ k'⟩).val + c - (mu.1 ⟨k', Nat.lt_succ_self k'⟩).val) :

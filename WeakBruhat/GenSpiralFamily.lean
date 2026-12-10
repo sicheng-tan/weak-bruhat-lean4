@@ -2254,6 +2254,41 @@ public theorem isRankSymmetricUnimodal_perm2635174 : IsRankSymmetricUnimodal per
   rw [IsRankSymmetricUnimodal, perm2635174, rankGenLower_conj_reversePerm, hinv]
   exact isRankSymmetricUnimodal_genSpiralPerm isSeparable_perm132
 
+private lemma isSimple_of_fin_forall {n : ℕ} (π : Perm (Fin n))
+    (h : ∀ i j lo : Fin n, i.val < j.val → j.val - i.val + 1 < n →
+      ¬ ∀ t : Fin n, (i.val ≤ t.val ∧ t.val ≤ j.val) ↔
+        (lo.val ≤ (π t).val ∧ (π t).val ≤ lo.val + (j.val - i.val))) :
+    IsSimple π := by
+  intro i j lo hij hjn hlen hblk
+  have hi : i < n := lt_trans hij hjn
+  have hlo : lo < n := by
+    have ht := (hblk ⟨i, hi⟩).mp ⟨le_refl _, le_of_lt hij⟩
+    have hv := (π ⟨i, hi⟩).isLt
+    omega
+  exact h ⟨i, hi⟩ ⟨j, hjn⟩ ⟨lo, hlo⟩ hij hlen hblk
+
+/-- `perm2635174` (`S_7` Orbit #5: `2635174`) is **simple**. -/
+public theorem isSimple_perm2635174 : IsSimple perm2635174 :=
+  isSimple_of_fin_forall perm2635174 (by decide)
+
+/-- `perm2635174` (`S_7` Orbit #5) is **NOT separable**. -/
+public theorem not_isSeparable_perm2635174 : ¬ IsSeparable perm2635174 :=
+  not_isSeparable_of_isSimple (by omega) isSimple_perm2635174
+
+/-- `perm2635174` (`S_7` Orbit #5) is **NOT an involution**. -/
+public theorem not_involution_perm2635174 : perm2635174⁻¹ ≠ perm2635174 := by
+  decide
+
+/-- `perm2635174` (`S_7` Orbit #5) is **NOT an rc-involution**. -/
+public theorem not_rcInvolution_perm2635174 :
+    perm2635174⁻¹ ≠ reversePerm * perm2635174 * reversePerm := by
+  decide
+
+/-- `Λ_{2635174}` (`S_7` Orbit #5) is **NOT self-dual** (`adjPosDescentCount = 0 ≠ 1 = adjValDescentCount`). -/
+public theorem not_isSelfDualLowerInterval_perm2635174 :
+    ¬ IsSelfDualLowerInterval perm2635174 :=
+  not_isSelfDualLowerInterval_of_adjValDescentCountB_ne (by decide)
+
 /-! ## Section 5: Generalized `genRhoPerm τ` (Unifying Orbit #6 `3746152` & Orbit #7 `4627513`) -/
 
 public def liftGenRhoVal {k : ℕ} (x : Fin (2 * k + 1)) : Fin (2 * k + 3) :=
@@ -2818,5 +2853,27 @@ public theorem not_dividesQFact_perm3746152 : ¬ DividesQFact perm3746152 := by
 public theorem isRankSymmetricUnimodal_perm3746152 : IsRankSymmetricUnimodal perm3746152 := by
   rw [IsRankSymmetricUnimodal, rankGenLower_perm3746152_eq]
   exact isRankSymmetricUnimodal_genRhoPerm (isSeparable_of_le_three (by omega) _)
+
+/-- `perm3746152` (`S_7` Orbit #6: `3746152`) is **simple**. -/
+public theorem isSimple_perm3746152 : IsSimple perm3746152 :=
+  isSimple_of_fin_forall perm3746152 (by decide)
+
+/-- `perm3746152` (`S_7` Orbit #6) is **NOT separable**. -/
+public theorem not_isSeparable_perm3746152 : ¬ IsSeparable perm3746152 :=
+  not_isSeparable_of_isSimple (by omega) isSimple_perm3746152
+
+/-- `perm3746152` (`S_7` Orbit #6) is **NOT an involution**. -/
+public theorem not_involution_perm3746152 : perm3746152⁻¹ ≠ perm3746152 := by
+  decide
+
+/-- `perm3746152` (`S_7` Orbit #6) is **NOT an rc-involution**. -/
+public theorem not_rcInvolution_perm3746152 :
+    perm3746152⁻¹ ≠ reversePerm * perm3746152 * reversePerm := by
+  decide
+
+/-- `Λ_{3746152}` (`S_7` Orbit #6) is **NOT self-dual** (`adjPosDescentCount = 0 ≠ 1 = adjValDescentCount`). -/
+public theorem not_isSelfDualLowerInterval_perm3746152 :
+    ¬ IsSelfDualLowerInterval perm3746152 :=
+  not_isSelfDualLowerInterval_of_adjValDescentCountB_ne (by decide)
 
 end WeakBruhat
