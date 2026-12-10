@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import WeakBruhat.OrbitFour
+public import WeakBruhat.Inflation
 
 /-!
 # Infinite Orbit #4 Inflation Family `ω₄(m) ∈ S_{m+7}` Beyond the `P(-1) ≥ 0` Barrier
@@ -30,9 +31,13 @@ $$\omega_4(m) = (2,\; m+6,\; 1,\; 4, 5, \dots, m+4,\; m+7,\; m+5,\; 3) \in \math
    * `eval_neg_one_rankGenLower_omega4Perm`: `F(Λ_{ω₄(m)}, -1) = 0` for ALL `m : ℕ` (so the
      universal `P(-1) ≥ 0` barrier is blind to the entire family).
    * `eval_one_rankGenLower_omega4Perm`: `|Λ_{ω₄(m)}| = F(Λ_{ω₄(m)}, 1) = 2 (2(m+4)^2 - 3)`.
+   * `omega4Perm_eq_inflateIdPerm`: exact block-inflation realization
+     `ω₄(m) = perm2614753[id_1, id_1, id_1, id_{m+1}, id_1, id_1, id_1]`.
    * `not_isCyclotomicProduct_omega4Perm_of_prime_dvd`: whenever any prime `p ≥ 2m + 11` divides
      `2(m+4)^2 - 3`, `F(Λ_{ω₄(m)}, q)` is **NOT** a product of cyclotomic polynomials
      (with certified concrete corollaries at `m = 0, 1, 2, 3, 5, 6, 7`, i.e. `n = 7, 8, 9, 10, 12, 13, 14`).
+   * `exists_infinitely_many_not_isCyclotomicProduct_omega4Perm`: **unconditional infinite proof**
+     that infinitely many `ω₄(m)` (`n = m + 7`) fail Problem `26(c)`.
 -/
 
 @[expose] public section
@@ -1545,6 +1550,140 @@ public theorem not_isCyclotomicProduct_omega4Perm_six :
       interval_cases d <;> omega⟩)
     (by omega) ⟨1, by norm_num⟩
 
+/-- Block sizes realizing `omega4Perm m` as `perm2614753[id_1, id_1, id_1, id_{m+1}, id_1, id_1, id_1]`. -/
+public def sizeOmega4 (m : ℕ) : Fin 7 → ℕ := ![1, 1, 1, m + 1, 1, 1, 1]
+
+/-- Total size of `sizeOmega4 m`. -/
+public lemma sum_sizeOmega4 (m : ℕ) : (∑ r : Fin 7, sizeOmega4 m r) = m + 7 := by
+  simp [sizeOmega4, Fin.sum_univ_succ]; omega
+
+private lemma posBlockEquiv_omega4_val (m : ℕ) (r : Fin 7) (j : Fin (sizeOmega4 m r)) :
+    (posBlockEquiv (sizeOmega4 m) ⟨r, j⟩).val =
+      if r.val ≤ 3 then r.val + j.val else r.val + m + j.val := by
+  change (finSigmaFinEquiv (n := sizeOmega4 m) ⟨r, j⟩ : ℕ) = _
+  rw [finSigmaFinEquiv_apply]
+  match r with
+  | ⟨0, _⟩ => simp
+  | ⟨1, _⟩ => simp [sizeOmega4]
+  | ⟨2, _⟩ => simp [Fin.sum_univ_succ, sizeOmega4]
+  | ⟨3, _⟩ => simp [Fin.sum_univ_succ, sizeOmega4]
+  | ⟨4, _⟩ => simp [Fin.sum_univ_succ, sizeOmega4]; omega
+  | ⟨5, _⟩ => simp [Fin.sum_univ_succ, sizeOmega4]; omega
+  | ⟨6, _⟩ => simp [Fin.sum_univ_succ, sizeOmega4]; omega
+
+private lemma valBlockEquiv_omega4_val (m : ℕ) (v : Fin 7)
+    (j : Fin (sizeOmega4 m (perm2614753.symm v))) :
+    (valBlockEquiv perm2614753 (sizeOmega4 m) ⟨v, j⟩).val =
+      if v.val ≤ 3 then v.val + j.val else v.val + m + j.val := by
+  change (finSigmaFinEquiv (n := fun u ↦ sizeOmega4 m (perm2614753.symm u)) ⟨v, j⟩ : ℕ) = _
+  rw [finSigmaFinEquiv_apply]
+  have h0 : perm2614753.symm 0 = 2 := by decide
+  have h1 : perm2614753.symm 1 = 0 := by decide
+  have h2 : perm2614753.symm 2 = 6 := by decide
+  have h3 : perm2614753.symm 3 = 3 := by decide
+  have h4 : perm2614753.symm 4 = 5 := by decide
+  have h5 : perm2614753.symm 5 = 1 := by decide
+  match v with
+  | ⟨0, _⟩ => simp
+  | ⟨1, _⟩ => simp [sizeOmega4, h0]
+  | ⟨2, _⟩ => simp [Fin.sum_univ_succ, sizeOmega4, h0, h1]
+  | ⟨3, _⟩ => simp [Fin.sum_univ_succ, sizeOmega4, h0, h1, h2]
+  | ⟨4, _⟩ => simp [Fin.sum_univ_succ, sizeOmega4, h0, h1, h2, h3]; omega
+  | ⟨5, _⟩ => simp [Fin.sum_univ_succ, sizeOmega4, h0, h1, h2, h3, h4]; omega
+  | ⟨6, _⟩ => simp [Fin.sum_univ_succ, sizeOmega4, h0, h1, h2, h3, h4, h5]; omega
+
+private lemma sizeOmega4_symm (m : ℕ) (v : Fin 7) :
+    sizeOmega4 m (perm2614753.symm v) = if v.val = 3 then m + 1 else 1 := by
+  have h0 : perm2614753.symm 0 = 2 := by decide
+  have h1 : perm2614753.symm 1 = 0 := by decide
+  have h2 : perm2614753.symm 2 = 6 := by decide
+  have h3 : perm2614753.symm 3 = 3 := by decide
+  have h4 : perm2614753.symm 4 = 5 := by decide
+  have h5 : perm2614753.symm 5 = 1 := by decide
+  have h6 : perm2614753.symm 6 = 4 := by decide
+  fin_cases v <;> simp [sizeOmega4, h0, h1, h2, h3, h4, h5, h6]
+
+/-- `omega4Perm m` equals the identity inflation
+`perm2614753[id_1, id_1, id_1, id_{m+1}, id_1, id_1, id_1]`. -/
+public theorem omega4Perm_eq_inflateIdPerm (m : ℕ) :
+    omega4Perm m = castPerm (sum_sizeOmega4 m) (inflateIdPerm perm2614753 (sizeOmega4 m)) := by
+  symm
+  apply Equiv.symm_bijective.injective
+  ext x
+  obtain ⟨⟨v, j⟩, hx⟩ := (valBlockEquiv perm2614753 (sizeOmega4 m)).surjective
+    (finCongr (sum_sizeOmega4 m).symm x)
+  have hx' : x = finCongr (sum_sizeOmega4 m) (valBlockEquiv perm2614753 (sizeOmega4 m) ⟨v, j⟩) := by
+    rw [hx]; simp
+  rw [hx']
+  have hlhs : ((castPerm (sum_sizeOmega4 m) (inflateIdPerm perm2614753 (sizeOmega4 m))).symm
+      (finCongr (sum_sizeOmega4 m) (valBlockEquiv perm2614753 (sizeOmega4 m) ⟨v, j⟩))).val =
+      (posBlockEquiv (sizeOmega4 m) ⟨perm2614753.symm v, j⟩).val := by
+    simp only [castPerm, Equiv.symm_trans_apply, Equiv.symm_symm, Equiv.symm_apply_apply,
+      inflateIdPerm, inflatePerm_symm_valBlockEquiv]
+    rfl
+  rw [hlhs, posBlockEquiv_omega4_val, omega4Perm_symm_val]
+  change _ = omega4InvVal m (valBlockEquiv perm2614753 (sizeOmega4 m) ⟨v, j⟩).val
+  rw [valBlockEquiv_omega4_val]
+  have hj := lt_of_lt_of_eq j.isLt (sizeOmega4_symm m v)
+  clear hlhs hx' hx x
+  match v with
+  | ⟨0, _⟩ =>
+    have hp : (perm2614753.symm ⟨0, by decide⟩).val = 2 := by decide
+    have hj0 : j.val = 0 := by simp at hj; omega
+    dsimp only; rw [hp, hj0]
+    simp only [show (2 : ℕ) ≤ 3 by decide, show (0 : ℕ) ≤ 3 by decide, ↓reduceIte,
+      omega4InvVal, Nat.add_zero]
+  | ⟨1, _⟩ =>
+    have hp : (perm2614753.symm ⟨1, by decide⟩).val = 0 := by decide
+    have hj0 : j.val = 0 := by simp at hj; omega
+    dsimp only; rw [hp, hj0]
+    simp only [show (0 : ℕ) ≤ 3 by decide, show (1 : ℕ) ≤ 3 by decide, ↓reduceIte,
+      Nat.add_zero, omega4InvVal, show (1 : ℕ) ≠ 0 by omega]
+  | ⟨2, _⟩ =>
+    have hp : (perm2614753.symm ⟨2, by decide⟩).val = 6 := by decide
+    have hj0 : j.val = 0 := by simp at hj; omega
+    dsimp only; rw [hp, hj0]
+    simp only [show ¬ (6 : ℕ) ≤ 3 by decide, show (2 : ℕ) ≤ 3 by decide, ↓reduceIte,
+      Nat.add_zero, omega4InvVal, show (2 : ℕ) ≠ 0 by omega, show (2 : ℕ) ≠ 1 by omega]
+    omega
+  | ⟨3, _⟩ =>
+    have hp : (perm2614753.symm ⟨3, by decide⟩).val = 3 := by decide
+    have hlt : j.val < m + 1 := by simp at hj; omega
+    dsimp only; rw [hp]
+    simp only [show (3 : ℕ) ≤ 3 by decide, ↓reduceIte]
+    have h0 : 3 + j.val ≠ 0 := by omega
+    have h1 : 3 + j.val ≠ 1 := by omega
+    have h2 : 3 + j.val ≠ 2 := by omega
+    have hlt4 : 3 + j.val < m + 4 := by omega
+    simp only [omega4InvVal, h0, h1, h2, hlt4, ↓reduceIte]
+  | ⟨4, _⟩ =>
+    have hp : (perm2614753.symm ⟨4, by decide⟩).val = 5 := by decide
+    have hj0 : j.val = 0 := by simp at hj; omega
+    dsimp only; rw [hp, hj0]
+    simp only [show ¬ (5 : ℕ) ≤ 3 by decide, show ¬ (4 : ℕ) ≤ 3 by decide, ↓reduceIte, Nat.add_zero]
+    rw [show 4 + m = m + 4 by omega]
+    simp only [omega4InvVal, show m + 4 ≠ 0 by omega, show m + 4 ≠ 1 by omega,
+      show m + 4 ≠ 2 by omega, show ¬ m + 4 < m + 4 by omega, ↓reduceIte]
+    omega
+  | ⟨5, _⟩ =>
+    have hp : (perm2614753.symm ⟨5, by decide⟩).val = 1 := by decide
+    have hj0 : j.val = 0 := by simp at hj; omega
+    dsimp only; rw [hp, hj0]
+    simp only [show (1 : ℕ) ≤ 3 by decide, show ¬ (5 : ℕ) ≤ 3 by decide, ↓reduceIte, Nat.add_zero]
+    rw [show 5 + m = m + 5 by omega]
+    simp only [omega4InvVal, show m + 5 ≠ 0 by omega, show m + 5 ≠ 1 by omega,
+      show m + 5 ≠ 2 by omega, show ¬ m + 5 < m + 4 by omega,
+      show m + 5 ≠ m + 4 by omega, ↓reduceIte]
+  | ⟨6, _⟩ =>
+    have hp : (perm2614753.symm ⟨6, by decide⟩).val = 4 := by decide
+    have hj0 : j.val = 0 := by simp at hj; omega
+    dsimp only; rw [hp, hj0]
+    simp only [show ¬ (4 : ℕ) ≤ 3 by decide, show ¬ (6 : ℕ) ≤ 3 by decide, ↓reduceIte,
+      Nat.add_zero, omega4InvVal, show 6 + m ≠ 0 by omega, show 6 + m ≠ 1 by omega,
+      show 6 + m ≠ 2 by omega, show ¬ 6 + m < m + 4 by omega,
+      show 6 + m ≠ m + 4 by omega, show 6 + m ≠ m + 5 by omega]
+    omega
+
 public theorem not_isCyclotomicProduct_omega4Perm_seven :
     ¬ IsCyclotomicProduct (rankGenLower (omega4Perm 7)) :=
   not_isCyclotomicProduct_omega4Perm_of_prime_dvd (p := 239)
@@ -1553,5 +1692,98 @@ public theorem not_isCyclotomicProduct_omega4Perm_seven :
       have : d ≤ 15 := by nlinarith
       interval_cases d <;> omega⟩)
     (by omega) ⟨1, by norm_num⟩
+
+/-- **Unconditional Infinite Non-Cyclotomicity for Orbit #4 Inflation (`ω₄(m)`)**:
+for every `N : ℕ`, there exists `m ≥ N` (`n = m + 7`) such that `F(Λ_{ω₄(m)}, q)`
+is NOT a product of cyclotomic polynomials. -/
+public theorem exists_infinitely_many_not_isCyclotomicProduct_omega4Perm (N : ℕ) :
+    ∃ m ≥ N, ¬ IsCyclotomicProduct (rankGenLower (omega4Perm m)) := by
+  let B : ℕ := max 10 (2 * (N + 4) ^ 2)
+  let P : ℕ := Nat.factorial B
+  have hB10 : 10 ≤ B := le_max_left 10 _
+  have hBN : 2 * (N + 4) ^ 2 ≤ B := le_max_right 10 _
+  have hPpos : 1 ≤ P := Nat.factorial_pos B
+  have h2dvdP : 2 ∣ P := Nat.dvd_factorial (by omega) (by omega)
+  have hP2 : 2 ≤ P := Nat.le_of_dvd hPpos h2dvdP
+  let K : ℕ := 6 * P ^ 2 - 1
+  have hK1 : K ≠ 1 := by
+    have : 4 ≤ P ^ 2 := by nlinarith
+    omega
+  obtain ⟨p, hp, hpdvdK⟩ := Nat.exists_prime_and_dvd hK1
+  have hBp : B < p := by
+    by_contra hle
+    have hpB : p ≤ B := not_lt.mp hle
+    have hpdvdP : p ∣ P := Nat.dvd_factorial hp.pos hpB
+    have hpdvd6P2 : p ∣ 6 * P ^ 2 := dvd_mul_of_dvd_right (dvd_pow hpdvdP (by decide)) 6
+    have hKeq : 6 * P ^ 2 - K = 1 := by
+      have : 4 ≤ P ^ 2 := by nlinarith
+      omega
+    have hpdvd1 : p ∣ 1 := hKeq ▸ Nat.dvd_sub hpdvd6P2 hpdvdK
+    exact hp.not_dvd_one hpdvd1
+  have hp10 : 10 < p := lt_of_le_of_lt hB10 hBp
+  have hpN : 2 * (N + 4) ^ 2 < p := lt_of_le_of_lt hBN hBp
+  have hp_odd : p % 2 = 1 := by
+    rcases hp.eq_two_or_odd with rfl | hodd
+    · omega
+    · exact hodd
+  let r : ℕ := (3 * P) % p
+  have hr_lt : r < p := Nat.mod_lt _ hp.pos
+  let x₀ : ℕ := min r (p - r)
+  have hx0_2 : 2 * x₀ ≤ p := by omega
+  have hpdvd_quad : (p : ℤ) ∣ 9 * (P : ℤ) ^ 2 - (x₀ : ℤ) ^ 2 := by
+    have hdiv := Nat.div_add_mod (3 * P) p
+    change p * ((3 * P) / p) + r = 3 * P at hdiv
+    by_cases hrx : r ≤ p - r
+    · have hx0 : x₀ = r := Nat.min_eq_left hrx
+      refine ⟨((3 * P) / p : ℤ) * (3 * (P : ℤ) + (x₀ : ℤ)), ?_⟩
+      zify at hdiv ⊢
+      nlinarith
+    · have hx0 : x₀ = p - r := Nat.min_eq_right (le_of_not_ge hrx)
+      refine ⟨(((3 * P) / p + 1 : ℕ) : ℤ) * (3 * (P : ℤ) - (x₀ : ℤ)), ?_⟩
+      zify [le_of_lt hr_lt] at hdiv hx0 ⊢
+      nlinarith
+  have hpdvdK_Z : (p : ℤ) ∣ 6 * (P : ℤ) ^ 2 - 1 := by
+    have hle : 1 ≤ 6 * P ^ 2 := by nlinarith
+    have := Int.natCast_dvd_natCast.mpr hpdvdK
+    rwa [show ((K : ℕ) : ℤ) = 6 * (P : ℤ) ^ 2 - 1 by simp only [K]; zify [hle]] at this
+  have hpdvd_poly : (p : ℤ) ∣ 2 * (x₀ : ℤ) ^ 2 - 3 := by
+    have hcomb : (p : ℤ) ∣ 3 * (6 * (P : ℤ) ^ 2 - 1) - 2 * (9 * (P : ℤ) ^ 2 - (x₀ : ℤ) ^ 2) :=
+      dvd_sub (dvd_mul_of_dvd_right hpdvdK_Z 3) (dvd_mul_of_dvd_right hpdvd_quad 2)
+    convert hcomb using 1
+    ring
+  have hx0_ge2 : 2 ≤ x₀ := by
+    by_contra hlt2
+    have h01 : x₀ = 0 ∨ x₀ = 1 := by omega
+    rcases h01 with hx0 | hx0
+    · rw [hx0] at hpdvd_poly
+      simp only [Nat.cast_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+        mul_zero, zero_sub, dvd_neg] at hpdvd_poly
+      have := Int.natCast_dvd.mp hpdvd_poly
+      have := Nat.le_of_dvd (by decide) this
+      omega
+    · rw [hx0] at hpdvd_poly
+      simp only [Nat.cast_one, one_pow, mul_one] at hpdvd_poly
+      have h1 : (p : ℤ) ∣ -1 := by simpa using hpdvd_poly
+      rw [dvd_neg] at h1
+      exact hp.not_dvd_one (Int.natCast_dvd.mp h1)
+  have hpoly_pos : (0 : ℤ) < 2 * (x₀ : ℤ) ^ 2 - 3 := by nlinarith
+  have hp_le_poly : (p : ℤ) ≤ 2 * (x₀ : ℤ) ^ 2 - 3 := Int.le_of_dvd hpoly_pos hpdvd_poly
+  have hx0_sq : (N + 4) ^ 2 < x₀ ^ 2 := by zify; linarith
+  have hx0_gt : N + 4 < x₀ := by nlinarith
+  have h2x0_ne : 2 * x₀ ≠ p - 1 := by
+    intro heq
+    have hmul : (p : ℤ) ∣ 4 * (2 * (x₀ : ℤ) ^ 2 - 3) := dvd_mul_of_dvd_right hpdvd_poly 4
+    have hident : 4 * (2 * (x₀ : ℤ) ^ 2 - 3) = (p : ℤ) * (2 * (p : ℤ) - 4) - 10 := by
+      have : (2 * (x₀ : ℤ)) = (p : ℤ) - 1 := by omega
+      nlinarith
+    rw [hident] at hmul
+    have hp10_dvd : (p : ℤ) ∣ 10 := by
+      have hsub := dvd_sub (dvd_mul_right (p : ℤ) (2 * (p : ℤ) - 4)) hmul
+      convert hsub using 1
+      ring
+    have := Nat.le_of_dvd (by decide) (Int.natCast_dvd.mp hp10_dvd)
+    omega
+  refine ⟨x₀ - 4, by omega, not_isCyclotomicProduct_omega4Perm_of_prime_dvd hp (by omega) ?_⟩
+  simpa [show ((x₀ - 4 : ℕ) : ℤ) + 4 = (x₀ : ℤ) by omega] using hpdvd_poly
 
 end WeakBruhat

@@ -9,8 +9,8 @@ public import WeakBruhat.TypeB.Separable
 /-!
 # Complete Strict Hierarchy in Type `B_n`: Universal Obstruction, Sharp Thresholds, and `I_m`
 
-This file establishes the complete four-level strict hierarchy in Coxeter Type `B_n`
-discovered via the RP-ACG methodology, proving every phase-transition threshold is **sharp**:
+This file establishes the complete four-level strict hierarchy in Coxeter Type `B_n`,
+proving every phase-transition threshold is **sharp**:
 
 $$\mathrm{IsTreeSeparableB} \;\subseteq\; \mathrm{SplitsB} \;\subsetneq\;
   \mathbf{26_B(b)}\;(F \mid W_{B_n}) \;\subsetneq\;
@@ -2901,5 +2901,280 @@ public theorem strict_hierarchy_26B :
    fun _ hn ↦ exists_isCyclotomicProductB_not_dividesPoincareB hn,
    fun _ hn ↦ exists_dividesPoincareB_not_splitsB hn,
    fun _ hn ↦ exists_rankSymmetricUnimodalB_not_isCyclotomicProduct hn⟩
+
+/-- Every element of `B₀` is Type-`B` tree-separable, so all five hierarchy classes collapse at `n = 0`. -/
+public theorem hierarchyB_collapse_zero (w : PermB 0) :
+    IsTreeSeparableB w ∧ SplitsB w ∧ DividesPoincareB w ∧
+      IsCyclotomicProduct (rankGenLowerB w) ∧ IsRankSymmetricB w := by
+  have hsep : IsTreeSeparableB w :=
+    ⟨SeparatingTreeB.empty, PermB.ext (Equiv.ext fun x ↦ Fin.elim0 x) (funext fun x ↦ Fin.elim0 x)⟩
+  exact ⟨hsep, splitsB_of_isTreeSeparableB hsep, dividesPoincareB_of_isTreeSeparableB hsep,
+    isCyclotomicProduct_of_isTreeSeparableB hsep, isRankSymmetricB_of_isTreeSeparableB hsep⟩
+
+private lemma isSeparable_of_le_two {k : ℕ} (hk : k ≤ 2) (σ : Perm (Fin k)) : IsSeparable σ :=
+  ⟨fun ⟨φ, _⟩ ↦ by
+      have h01 : (φ 0).val < (φ 1).val := φ.strictMono (by decide)
+      have h12 : (φ 1).val < (φ 2).val := φ.strictMono (by decide)
+      have h23 : (φ 2).val < (φ 3).val := φ.strictMono (by decide)
+      have h3 := (φ 3).isLt
+      omega,
+   fun ⟨φ, _⟩ ↦ by
+      have h01 : (φ 0).val < (φ 1).val := φ.strictMono (by decide)
+      have h12 : (φ 1).val < (φ 2).val := φ.strictMono (by decide)
+      have h23 : (φ 2).val < (φ 3).val := φ.strictMono (by decide)
+      have h3 := (φ 3).isLt
+      omega⟩
+
+private lemma fin2_cases (x : Fin 2) : x = 0 ∨ x = 1 := by
+  fin_cases x <;> decide
+
+private lemma perm_fin_two_cases (σ : Perm (Fin 2)) :
+    σ = 1 ∨ σ = Equiv.swap 0 1 := by
+  by_cases h0 : σ 0 = 0
+  · left
+    apply Equiv.ext; intro x
+    rcases fin2_cases x with rfl | rfl
+    · exact h0
+    · have h1 : σ 1 ≠ 0 := fun h ↦ absurd (σ.injective (h.trans h0.symm)) (by decide)
+      have := (σ 1).isLt
+      have hne : (σ 1).val ≠ 0 := fun hv ↦ h1 (Fin.ext hv)
+      exact Fin.ext (by change (σ 1).val = 1; omega)
+  · right
+    apply Equiv.ext; intro x
+    rcases fin2_cases x with rfl | rfl
+    · have := (σ 0).isLt
+      have hne : (σ 0).val ≠ 0 := fun hv ↦ h0 (Fin.ext hv)
+      have hsw : (Equiv.swap (0 : Fin 2) 1 0).val = 1 := by decide
+      exact Fin.ext (by rw [hsw]; omega)
+    · have := (σ 0).isLt
+      have hne0 : (σ 0).val ≠ 0 := fun hv ↦ h0 (Fin.ext hv)
+      have hv0 : (σ 0).val = 1 := by omega
+      have h1 : σ 1 ≠ σ 0 := σ.injective.ne (by decide)
+      have hne1 : (σ 1).val ≠ (σ 0).val := fun hv ↦ h1 (Fin.ext hv)
+      have := (σ 1).isLt
+      have hsw : (Equiv.swap (0 : Fin 2) 1 1).val = 0 := by decide
+      exact Fin.ext (by rw [hsw]; omega)
+
+private lemma permB2_entry_cases (v : PermB 2) :
+    ((v.absPerm = 1 ∧ v.isNeg 0 = false ∧ v.isNeg 1 = false) ∨
+     (v.absPerm = 1 ∧ v.isNeg 0 = true ∧ v.isNeg 1 = false) ∨
+     (v.absPerm = Equiv.swap 0 1 ∧ v.isNeg 0 = true ∧ v.isNeg 1 = false)) ∨
+    (v.entry 1 < 0 ∨ v.entry 1 < v.entry 0) := by
+  have habs := perm_fin_two_cases v.absPerm
+  rcases habs with habs | habs <;> cases hb0 : v.isNeg 0 <;> cases hb1 : v.isNeg 1
+  · left; exact Or.inl ⟨habs, rfl, rfl⟩
+  · right; left; simp [PermB.entry, habs, hb1]
+  · left; exact Or.inr (Or.inl ⟨habs, rfl, rfl⟩)
+  · right; left; simp [PermB.entry, habs, hb1]
+  · right; right; simp [PermB.entry, habs, hb0, hb1, Equiv.swap_apply_left, Equiv.swap_apply_right]
+  · right; left; simp [PermB.entry, habs, hb1, Equiv.swap_apply_right]
+  · left; exact Or.inr (Or.inr ⟨habs, rfl, rfl⟩)
+  · right; left; simp [PermB.entry, habs, hb1, Equiv.swap_apply_right]
+
+private lemma chainZ0_entry0 : (chainZ 0).entry 0 = -2 := by
+  have hsw : (Equiv.swap (0 : Fin 2) 1 0).val = 1 := by decide
+  change (if (chainZ 0).isNeg 0 then -(((chainZ 0).absPerm 0).val + 1 : ℤ)
+    else (((chainZ 0).absPerm 0).val + 1 : ℤ)) = -2
+  have hneg : (chainZ 0).isNeg 0 = true := rfl
+  have hval : ((chainZ 0).absPerm 0).val = 1 := hsw
+  rw [hneg, hval]; norm_num
+
+private lemma chainZ0_entry1 : (chainZ 0).entry 1 = 1 := by
+  have hsw : (Equiv.swap (0 : Fin 2) 1 1).val = 0 := by decide
+  change (if (chainZ 0).isNeg 1 then -(((chainZ 0).absPerm 1).val + 1 : ℤ)
+    else (((chainZ 0).absPerm 1).val + 1 : ℤ)) = 1
+  have hneg : (chainZ 0).isNeg 1 = false := rfl
+  have hval : ((chainZ 0).absPerm 1).val = 0 := hsw
+  rw [hneg, hval]; norm_num
+
+private lemma lengthB_chainZ0_inv : lengthB (chainZ 0)⁻¹ = 2 := by
+  have hs : shortInvSetB (chainZ 0)⁻¹ = {0} := by
+    ext i
+    rcases fin2_cases i with rfl | rfl <;>
+      simp [mem_shortInvSetB, chainZ0_entry0, chainZ0_entry1]
+  have hd : diffInvSetB (chainZ 0)⁻¹ = ∅ := by
+    ext ⟨i, j⟩
+    rcases fin2_cases i with rfl | rfl <;> rcases fin2_cases j with rfl | rfl <;>
+      simp [chainZ0_entry0, chainZ0_entry1]
+  have hsum : sumInvSetB (chainZ 0)⁻¹ = {(0, 1)} := by
+    ext ⟨i, j⟩
+    rcases fin2_cases i with rfl | rfl <;> rcases fin2_cases j with rfl | rfl <;>
+      simp [chainZ0_entry0, chainZ0_entry1]
+  rw [lengthB, hs, hd, hsum, Finset.card_singleton, Finset.card_empty, Finset.card_singleton]
+
+private lemma rankGenLowerB_chainZ_zero_inv :
+    rankGenLowerB (chainZ 0)⁻¹ = rankGenLowerB (chainZ 0) := by
+  have hlo : lowerIntervalB (chainZ 0)⁻¹ = {1, s0B (by omega : 0 < 2), (chainZ 0)⁻¹} := by
+    ext u
+    rw [mem_lowerIntervalB]
+    simp only [Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · intro hu
+      have hsub := weakLEB_iff_rootInvSetB.mp hu
+      have hnot1 : ¬ u⁻¹.entry 1 < 0 := by
+        intro hlt
+        have hm := hsub.1 (mem_shortInvSetB.mpr hlt)
+        rw [mem_shortInvSetB, inv_inv, chainZ0_entry1] at hm
+        omega
+      have hnot01 : ¬ u⁻¹.entry 1 < u⁻¹.entry 0 := by
+        intro hlt
+        have hm := hsub.2.1 (mem_diffInvSetB_mk.mpr ⟨by decide, hlt⟩)
+        rw [mem_diffInvSetB_mk, inv_inv, chainZ0_entry0, chainZ0_entry1] at hm
+        omega
+      rcases permB2_entry_cases u⁻¹ with (⟨ha, hb0, hb1⟩ | ⟨ha, hb0, hb1⟩ | ⟨ha, hb0, hb1⟩) | (hbad | hbad)
+      · left
+        rw [← inv_inj, inv_one]
+        exact PermB.ext ha (funext fun x ↦ by rcases fin2_cases x with rfl | rfl <;> [exact hb0; exact hb1])
+      · right; left
+        rw [← inv_inj, s0B_inv]
+        exact PermB.ext ha (funext fun x ↦ by
+          rcases fin2_cases x with rfl | rfl
+          · exact hb0
+          · exact hb1)
+      · right; right
+        rw [← inv_inj, inv_inv]
+        apply PermB.ext ha
+        funext x
+        rcases fin2_cases x with rfl | rfl
+        · exact hb0
+        · exact hb1
+      · exact absurd hbad hnot1
+      · exact absurd hbad hnot01
+    · rintro (rfl | rfl | rfl)
+      · have hs1 : shortInvSetB (1 : PermB 2) = ∅ := by
+          ext i; rcases fin2_cases i with rfl | rfl <;> simp [mem_shortInvSetB, PermB.entry_one]
+        have hd1 : diffInvSetB (1 : PermB 2) = ∅ := by
+          ext ⟨i, j⟩; rcases fin2_cases i with rfl | rfl <;> rcases fin2_cases j with rfl | rfl <;>
+            simp [PermB.entry_one]
+        have hsum1 : sumInvSetB (1 : PermB 2) = ∅ := by
+          ext ⟨i, j⟩; rcases fin2_cases i with rfl | rfl <;> rcases fin2_cases j with rfl | rfl <;>
+            simp [PermB.entry_one]
+        rw [weakLEB_iff_rootInvSetB, hs1, hd1, hsum1]
+        exact ⟨Finset.empty_subset _, Finset.empty_subset _, Finset.empty_subset _⟩
+      · rw [weakLEB_iff_rootInvSetB, shortInvSetB_s0B, diffInvSetB_s0B, sumInvSetB_s0B]
+        refine ⟨Finset.singleton_subset_iff.mpr ?_, Finset.empty_subset _, Finset.empty_subset _⟩
+        rw [mem_shortInvSetB, inv_inv, show (⟨0, by omega⟩ : Fin 2) = 0 from rfl, chainZ0_entry0]
+        norm_num
+      · rw [weakLEB_iff_rootInvSetB]
+        exact ⟨Finset.Subset.rfl, Finset.Subset.rfl, Finset.Subset.rfl⟩
+  have h1s : (1 : PermB 2) ≠ s0B (by omega : 0 < 2) := fun h ↦ by
+    have := congrArg lengthB h; rw [lengthB_one, lengthB_s0B] at this; omega
+  have h1c : (1 : PermB 2) ≠ (chainZ 0)⁻¹ := fun h ↦ by
+    have := congrArg lengthB h; rw [lengthB_one, lengthB_chainZ0_inv] at this; omega
+  have hsc : s0B (by omega : 0 < 2) ≠ (chainZ 0)⁻¹ := fun h ↦ by
+    have := congrArg lengthB h; rw [lengthB_s0B, lengthB_chainZ0_inv] at this; omega
+  rw [rankGenLowerB, hlo, Finset.sum_insert (by simp [h1s, h1c]), Finset.sum_insert (by simp [hsc]),
+    Finset.sum_singleton, lengthB_one, lengthB_s0B, lengthB_chainZ0_inv, rankGenLowerB_chainZ, qInt]
+  simp [Finset.sum_range_succ]
+  ring
+
+private lemma isTreeSeparableB_pos {n : ℕ} {w : PermB n} (h : IsTreeSeparableB w) :
+    IsTreeSeparableB w ∧ SplitsB w ∧ DividesPoincareB w ∧
+      IsCyclotomicProduct (rankGenLowerB w) ∧ IsRankSymmetricB w :=
+  ⟨h, splitsB_of_isTreeSeparableB h, dividesPoincareB_of_isTreeSeparableB h,
+    isCyclotomicProduct_of_isTreeSeparableB h, isRankSymmetricB_of_isTreeSeparableB h⟩
+
+/-- **Exact Type-`B₂` Classification**: all 8 elements of `B₂` satisfy `26(a)` and `26(c)`;
+the 6 tree-separable elements satisfy `SplitsB` and `DividesPoincareB`, whereas the remaining 2
+elements (`chainZ 0` and `(chainZ 0)⁻¹`, with `rankGenLowerB = [3]_q`) fail both. -/
+public theorem hierarchyB_two_exact (w : PermB 2) :
+    IsCyclotomicProduct (rankGenLowerB w) ∧ IsRankSymmetricB w ∧
+      (DividesPoincareB w ↔ IsTreeSeparableB w) ∧
+      (SplitsB w ↔ IsTreeSeparableB w) ∧
+      (IsTreeSeparableB w ↔ w ≠ chainZ 0 ∧ w ≠ (chainZ 0)⁻¹) := by
+  have hne_ch : chainZ 0 ≠ (chainZ 0)⁻¹ := fun h ↦ by
+    have := congrArg (fun x : PermB 2 ↦ x.isNeg ⟨0, by omega⟩) h
+    have hz : (chainZ 0).isNeg ⟨0, by omega⟩ = true := rfl
+    have hi : (chainZ 0)⁻¹.isNeg ⟨0, by omega⟩ = false := by
+      rw [PermB.inv_isNeg]
+      have hsw : (chainZ 0).absPerm⁻¹ ⟨0, by omega⟩ = ⟨1, by omega⟩ := by
+        change (Equiv.swap (⟨0, by omega⟩ : Fin 2) ⟨1, by omega⟩).symm ⟨0, by omega⟩ = _
+        rw [Equiv.symm_swap, Equiv.swap_apply_left]
+      rw [hsw]; rfl
+    rw [hz, hi] at this; exact Bool.false_ne_true this.symm
+  have hfromSep : ∀ h : IsTreeSeparableB w,
+      w ≠ chainZ 0 ∧ w ≠ (chainZ 0)⁻¹ := by
+    intro hsep
+    have hdiv := dividesPoincareB_of_isTreeSeparableB hsep
+    refine ⟨?_, ?_⟩
+    · rintro rfl; exact not_dividesPoincareB_chainZ 0 hdiv
+    · rintro rfl
+      apply not_dividesPoincareB_chainZ 0
+      rwa [DividesPoincareB, ← rankGenLowerB_chainZ_zero_inv]
+  have hw_cases : (IsTreeSeparableB w) ∨ (w = chainZ 0) ∨ (w = (chainZ 0)⁻¹) := by
+    rcases perm_fin_two_cases w.absPerm with habs | habs <;>
+      cases hb0 : w.isNeg 0 <;> cases hb1 : w.isNeg 1
+    · left
+      refine ⟨.direct .empty 1 (isSeparable_of_le_two (k := 2) (by omega) _), PermB.ext ?_ (funext fun x ↦ ?_)⟩
+      · apply Equiv.ext; intro x; rw [habs]; rcases fin2_cases x with rfl | rfl <;> decide
+      · rcases fin2_cases x with rfl | rfl <;> [rw [hb0]; rw [hb1]] <;> decide
+    · left
+      refine ⟨.skew (.direct .empty 1 (isSeparable_of_le_two (k := 1) (by omega) _))
+          1 (isSeparable_of_le_two (k := 1) (by omega) _), PermB.ext ?_ (funext fun x ↦ ?_)⟩
+      · apply Equiv.ext; intro x; rw [habs]; rcases fin2_cases x with rfl | rfl <;> decide
+      · rcases fin2_cases x with rfl | rfl <;> [rw [hb0]; rw [hb1]] <;> decide
+    · left
+      refine ⟨.direct (.skew .empty 1 (isSeparable_of_le_two (k := 1) (by omega) _))
+          1 (isSeparable_of_le_two (k := 1) (by omega) _), PermB.ext ?_ (funext fun x ↦ ?_)⟩
+      · apply Equiv.ext; intro x; rw [habs]; rcases fin2_cases x with rfl | rfl <;> decide
+      · rcases fin2_cases x with rfl | rfl <;> [rw [hb0]; rw [hb1]] <;> decide
+    · left
+      refine ⟨.skew .empty (Equiv.swap 0 1) (isSeparable_of_le_two (k := 2) (by omega) _),
+        PermB.ext ?_ (funext fun x ↦ ?_)⟩
+      · apply Equiv.ext; intro x; rw [habs]; rcases fin2_cases x with rfl | rfl <;> decide
+      · rcases fin2_cases x with rfl | rfl <;> [rw [hb0]; rw [hb1]] <;> decide
+    · left
+      refine ⟨.direct .empty (Equiv.swap 0 1) (isSeparable_of_le_two (k := 2) (by omega) _),
+        PermB.ext ?_ (funext fun x ↦ ?_)⟩
+      · apply Equiv.ext; intro x; rw [habs]; rcases fin2_cases x with rfl | rfl <;> decide
+      · rcases fin2_cases x with rfl | rfl <;> [rw [hb0]; rw [hb1]] <;> decide
+    · right; right
+      rw [← inv_inj, inv_inv]
+      apply PermB.ext
+      · apply Equiv.ext; intro x
+        rcases fin2_cases x with rfl | rfl <;>
+          (rw [PermB.inv_absPerm]; change w.absPerm.symm _ = _; rw [habs]; decide)
+      · funext x
+        rcases fin2_cases x with rfl | rfl
+        · rw [PermB.inv_isNeg]
+          have : w.absPerm⁻¹ 0 = 1 := by rw [habs]; decide
+          rw [this, hb1]; rfl
+        · rw [PermB.inv_isNeg]
+          have : w.absPerm⁻¹ 1 = 0 := by rw [habs]; decide
+          rw [this, hb0]; rfl
+    · right; left
+      apply PermB.ext
+      · exact habs
+      · funext x
+        rcases fin2_cases x with rfl | rfl <;> simp [chainZ, hb0, hb1]
+    · left
+      refine ⟨.skew .empty 1 (isSeparable_of_le_two (k := 2) (by omega) _), PermB.ext ?_ (funext fun x ↦ ?_)⟩
+      · apply Equiv.ext; intro x; rw [habs]; rcases fin2_cases x with rfl | rfl <;> decide
+      · rcases fin2_cases x with rfl | rfl <;> [rw [hb0]; rw [hb1]] <;> decide
+  rcases hw_cases with hsep | rfl | rfl
+  · obtain ⟨h1, h2, h3, h4, h5⟩ := isTreeSeparableB_pos hsep
+    exact ⟨h4, h5, ⟨fun _ ↦ h1, fun _ ↦ h3⟩, ⟨fun _ ↦ h1, fun _ ↦ h2⟩,
+      ⟨fun _ ↦ hfromSep h1, fun _ ↦ h1⟩⟩
+  · have hcyc : IsCyclotomicProduct (rankGenLowerB (chainZ 0)) := by
+      rw [rankGenLowerB_chainZ]; exact isCyclotomicProduct_qInt (k := 3) (by omega)
+    have hsym := isRankSymmetricB_of_isCyclotomicProduct hcyc
+    have hndiv := not_dividesPoincareB_chainZ 0
+    have hnsplit : ¬ SplitsB (chainZ 0) := fun hs ↦ hndiv (dividesPoincareB_of_splitsB hs)
+    have hnsep : ¬ IsTreeSeparableB (chainZ 0) := fun hs ↦ hndiv (dividesPoincareB_of_isTreeSeparableB hs)
+    exact ⟨hcyc, hsym, ⟨fun h ↦ absurd h hndiv, fun h ↦ absurd h hnsep⟩,
+      ⟨fun h ↦ absurd h hnsplit, fun h ↦ absurd h hnsep⟩,
+      ⟨fun h ↦ absurd h hnsep, fun h ↦ absurd rfl h.1⟩⟩
+  · have hcyc : IsCyclotomicProduct (rankGenLowerB (chainZ 0)⁻¹) := by
+      rw [rankGenLowerB_chainZ_zero_inv, rankGenLowerB_chainZ]
+      exact isCyclotomicProduct_qInt (k := 3) (by omega)
+    have hsym := isRankSymmetricB_of_isCyclotomicProduct hcyc
+    have hndiv : ¬ DividesPoincareB (chainZ 0)⁻¹ := by
+      rw [DividesPoincareB, rankGenLowerB_chainZ_zero_inv]
+      exact not_dividesPoincareB_chainZ 0
+    have hnsplit : ¬ SplitsB (chainZ 0)⁻¹ := fun hs ↦ hndiv (dividesPoincareB_of_splitsB hs)
+    have hnsep : ¬ IsTreeSeparableB (chainZ 0)⁻¹ := fun hs ↦ hndiv (dividesPoincareB_of_isTreeSeparableB hs)
+    exact ⟨hcyc, hsym, ⟨fun h ↦ absurd h hndiv, fun h ↦ absurd h hnsep⟩,
+      ⟨fun h ↦ absurd h hnsplit, fun h ↦ absurd h hnsep⟩,
+      ⟨fun h ↦ absurd h hnsep, fun h ↦ absurd rfl h.2⟩⟩
 
 end WeakBruhat
