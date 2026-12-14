@@ -14,7 +14,8 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 /-!
 # Unimodal and palindromic sequences / polynomials
 
-Skeleton helpers for Adin–Brenti–Roichman flag-major unimodality conjectures.
+Basic palindromic and unimodal sequence/polynomial primitives used for weak Bruhat
+interval rank generating functions.
 -/
 
 @[expose] public section
@@ -44,7 +45,7 @@ def UnimodalPoly (p : Polynomial ℤ) : Prop :=
 def PalindromicPoly (p : Polynomial ℤ) : Prop :=
   NatSeq.Palindromic p.coeff p.natDegree
 
-/-- The target property in ABR Conjectures 5.1–5.3. -/
+/-- Palindromic and unimodal polynomial up to `natDegree`. -/
 def SymmetricUnimodalPoly (p : Polynomial ℤ) : Prop :=
   PalindromicPoly p ∧ UnimodalPoly p
 

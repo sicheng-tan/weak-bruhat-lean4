@@ -36,7 +36,8 @@ Main theorems proved with zero `sorry`, zero `native_decide`, standard axioms on
   `isRankSymmetricUnimodal_muPerm` (`∀ k`)
 * `isSimple_muPerm` (`k ≥ 1`), `not_isSeparable_muPerm` (`k ≥ 1`),
   `not_involution_muPerm` (`k ≥ 1`), `not_rcInvolution_muPerm` (`k ≥ 1`),
-  `not_isSelfDualLowerInterval_muPerm` (`k ≥ 2`, via `adjPosDescentCount = k - 1 ≠ 0 = adjValDescentCount`).
+  `not_isSelfDualLowerInterval_muPerm` (`k ≥ 1`: `k = 1` via rank-1 up-degree profile at
+  degree `4`; `k ≥ 2` via `adjPosDescentCount = k - 1 ≠ 0 = adjValDescentCount`).
 -/
 
 @[expose] public section
@@ -1475,9 +1476,8 @@ public theorem not_rcInvolution_muPerm {k : ℕ} (hk : 1 ≤ k) :
   simp only [reversePerm, Equiv.coe_fn_mk, Fin.val_rev, muInvVal, show (1 : ℕ) ≠ 0 by omega, ↓reduceIte] at h1
   omega
 
-/-- For EVERY `k ≥ 2`, `Lambda (muPerm k)` is **NOT self-dual**
-(`adjPosDescentCount = k - 1 ≠ 0 = adjValDescentCount`). -/
-public theorem not_isSelfDualLowerInterval_muPerm {k : ℕ} (hk : 2 ≤ k) :
+/-- Auxiliary proof of non-self-duality for `k ≥ 2` via `adjPosDescentCount ≠ adjValDescentCount`. -/
+private lemma not_isSelfDualLowerInterval_muPerm_ge_two {k : ℕ} (hk : 2 ≤ k) :
     ¬ IsSelfDualLowerInterval (muPerm k) := by
   have hpos : adjPosDescentCount (muPerm k) = k - 1 := by
     rw [adjPosDescentCount_eq]
@@ -1604,6 +1604,15 @@ public theorem not_isSelfDualLowerInterval_muPerm {k : ℕ} (hk : 2 ≤ k) :
   intro hsd
   have heq := adjPosDescentCount_eq_val_of_isSelfDualLowerInterval hsd
   omega
+
+/-- For EVERY `k ≥ 1`, `Lambda (muPerm k)` is **NOT self-dual**:
+`k = 1` (`2517364 ∈ S_7`, Orbit #2) is separated by the rank-1 atom up-degree count at degree `4`
+(`1 ≠ 0`), and `k ≥ 2` is separated by `adjPosDescentCount = k - 1 ≠ 0 = adjValDescentCount`. -/
+public theorem not_isSelfDualLowerInterval_muPerm {k : ℕ} (hk : 1 ≤ k) :
+    ¬ IsSelfDualLowerInterval (muPerm k) := by
+  rcases (by omega : k = 1 ∨ 2 ≤ k) with rfl | hk2
+  · exact not_isSelfDualLowerInterval_of_valDescentUpDegCountB_ne 4 (by decide)
+  · exact not_isSelfDualLowerInterval_muPerm_ge_two hk2
 
 /-! ## Section 4: Exact Uniform 3-Element Peeling `{3, 1, 0}` & `rankGenLower_muPerm` -/
 

@@ -831,18 +831,6 @@ public lemma coeff_rankGenLower_perm12_11 : (rankGenLower perm12).coeff 11 = 30 
 public lemma coeff_rankGenLower_perm12_12 : (rankGenLower perm12).coeff 12 = 31 := by
   rw [coeff_rankGenLower_perm12, countWeight_eq]; decide
 
-/-- Ranks eight and twelve are reflected in degree twenty and have different sizes. -/
-public theorem not_isRankSymmetric_perm12 : ¬ IsRankSymmetric perm12 := by
-  have hd : (rankGenLower perm12).natDegree = 20 := by
-    rw [natDegree_rankGenLower, length_perm12]
-  have he : (rankGenLower perm12).coeff 8 = 26 := by
-    rw [coeff_rankGenLower_perm12, countWeight_eq]
-    decide
-  intro h
-  have hh := h 8 (by rw [hd]; decide)
-  rw [hd, show 20 - 8 = 12 by decide, he, coeff_rankGenLower_perm12_12] at hh
-  omega
-
 /-- `F(Λ_{perm12}, q)` is **NOT** unimodal (`31 > 30 < 31` at degrees `10, 11, 12`). -/
 public theorem not_unimodalPoly_rankGenLower_perm12 :
     ¬ UnimodalPoly (rankGenLower perm12) := by
