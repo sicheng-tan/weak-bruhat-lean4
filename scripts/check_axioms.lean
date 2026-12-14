@@ -4,7 +4,7 @@ import WeakBruhat
 /-!
 # Axiom audit for `weak-bruhat-lean4`
 
-Every declaration checked below — both the 22 flagship theorems printed via
+Every declaration checked below — both the flagship theorems printed via
 `#print axioms` and every theorem/lemma across all `WeakBruhat*` modules audited via
 `Lean.collectAxioms` — must depend strictly on Lean's standard axioms
 `[propext, Classical.choice, Quot.sound]` (no `sorryAx`, no `Lean.ofReduceBool` / `native_decide`).
