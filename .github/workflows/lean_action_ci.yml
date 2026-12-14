@@ -104,6 +104,23 @@ jobs:
               "WeakBruhat.isRankSymmetricUnimodalB_invFamilyI",
               "WeakBruhat.strict_hierarchy_26B",
               "WeakBruhat.not_allLowerIntervalUnimodalConjectureB_9",
+              "WeakBruhat.rankGenInterval_eq_lower",
+              "WeakBruhat.rankGenIntervalB_eq_lower",
+              "WeakBruhat.not_isRankSymmetric_perm12",
+              "WeakBruhat.allLowerIntervalUnimodalConjecture_iff_le_eleven",
+              "WeakBruhat.allIntervalsUnimodal_iff_le_eleven",
+              "WeakBruhat.exists_nonsymmetric_nonunimodal_iff_ge_twelve",
+              "WeakBruhat.nonsymmetricIntervalsUnimodal_iff_le_eleven",
+              "WeakBruhat.rankSymmetricUnimodal_allIntervals_le_eleven",
+              "WeakBruhat.allLowerIntervalUnimodalConjectureB_iff_le_five",
+              "WeakBruhat.allIntervalsUnimodalB_iff_le_five",
+              "WeakBruhat.exists_nonsymmetric_nonunimodalB_iff_ge_six",
+              "WeakBruhat.nonsymmetricIntervalsUnimodalB_iff_le_five",
+              "WeakBruhat.rankSymmetricUnimodalConjectureB_iff_le_seven",
+              "WeakBruhat.rankSymmetricUnimodal_allIntervalsB_iff_le_seven",
+              "WeakBruhat.exists_rankSymmetric_not_unimodalB_iff_ge_eight",
+              "WeakBruhat.rank_sequence_permB6",
+              "WeakBruhat.rank_sequence_permB8Valley",
           ]
           allowed = {"propext", "Classical.choice", "Quot.sound"}
           for thm in expected:

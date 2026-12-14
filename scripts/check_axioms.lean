@@ -32,3 +32,22 @@ Every declaration checked below must depend strictly on Lean's standard axioms
 #print axioms WeakBruhat.isRankSymmetricUnimodalB_invFamilyI
 #print axioms WeakBruhat.strict_hierarchy_26B
 #print axioms WeakBruhat.not_allLowerIntervalUnimodalConjectureB_9
+
+-- Unimodality of arbitrary intervals, including the sharp thresholds and witnesses
+#print axioms WeakBruhat.rankGenInterval_eq_lower
+#print axioms WeakBruhat.rankGenIntervalB_eq_lower
+#print axioms WeakBruhat.not_isRankSymmetric_perm12
+#print axioms WeakBruhat.allLowerIntervalUnimodalConjecture_iff_le_eleven
+#print axioms WeakBruhat.allIntervalsUnimodal_iff_le_eleven
+#print axioms WeakBruhat.exists_nonsymmetric_nonunimodal_iff_ge_twelve
+#print axioms WeakBruhat.nonsymmetricIntervalsUnimodal_iff_le_eleven
+#print axioms WeakBruhat.rankSymmetricUnimodal_allIntervals_le_eleven
+#print axioms WeakBruhat.allLowerIntervalUnimodalConjectureB_iff_le_five
+#print axioms WeakBruhat.allIntervalsUnimodalB_iff_le_five
+#print axioms WeakBruhat.exists_nonsymmetric_nonunimodalB_iff_ge_six
+#print axioms WeakBruhat.nonsymmetricIntervalsUnimodalB_iff_le_five
+#print axioms WeakBruhat.rankSymmetricUnimodalConjectureB_iff_le_seven
+#print axioms WeakBruhat.rankSymmetricUnimodal_allIntervalsB_iff_le_seven
+#print axioms WeakBruhat.exists_rankSymmetric_not_unimodalB_iff_ge_eight
+#print axioms WeakBruhat.rank_sequence_permB6
+#print axioms WeakBruhat.rank_sequence_permB8Valley

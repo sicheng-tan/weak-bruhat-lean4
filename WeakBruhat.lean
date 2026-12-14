@@ -32,6 +32,8 @@ public import WeakBruhat.TypeB.Basic
 public import WeakBruhat.TypeB.Separable
 public import WeakBruhat.TypeB.Hierarchy
 public import WeakBruhat.TypeB.UnimodalRefutation
+public import WeakBruhat.UnimodalEleven
+public import WeakBruhat.TypeB.RankSymUnimodalSeven
 
 /-!
 # Weak Bruhat Intervals in Lean 4 (Coxeter Types A and B)
@@ -142,4 +144,10 @@ Zero-`sorry` Lean 4 formalization for Problem 26 (F. Wei, EJC 2012):
   `AllLowerIntervalUnimodalConjectureB 9` via the 210-element shifted-Young interval `Λ_{permB9}`
   (`permB9⁻¹ = (-9, -7, -5, -3, 1, 2, 4, 6, 8)`, strict partition `(9, 7, 5, 3)`), exhibiting the
   kernel-verified strict valley `17 > 16 < 17` at `[q^{16}, q^{17}, q^{18}]` (zero `native_decide`).
+* `WeakBruhat/Intervals.lean` — rank-preserving reduction of nonempty intervals to lower intervals.
+* `WeakBruhat/UnimodalEleven.lean` — all weak intervals in `Sₙ` are unimodal iff `n ≤ 11`.
+  The same threshold holds for asymmetric intervals. The symmetric case is proved through eleven.
+* `WeakBruhat/TypeB/UnimodalThreshold.lean` — all weak intervals in `Bₙ` are unimodal iff `n ≤ 5`.
+* `WeakBruhat/TypeB/RankSymUnimodalSeven.lean` — all rank-symmetric weak intervals in `Bₙ`
+  are unimodal iff `n ≤ 7`. The counterexample in `B₈` is a signed involution.
 -/

@@ -1,22 +1,23 @@
 # weak-bruhat-lean4
 
-A standalone, **zero-`sorry`**, **zero-`native_decide`** Lean 4 / Mathlib formalization of **rank symmetry, cyclotomic factorization, unimodality, and self-duality of weak Bruhat intervals** in Coxeter **Type $A_n$** (symmetric groups $\mathfrak{S}_n$) and **Type $B_n$** (hyperoctahedral groups $B_n$), motivated by Fan Wei's open problems on weak Bruhat intervals (*Electronic Journal of Combinatorics*, 2012) and the Type-$B$ generalization of Liu–Yu (*JCTA*, 2025).
+A standalone, **zero-`sorry`**, **zero-`native_decide`** Lean 4 / Mathlib formalization of **rank symmetry, cyclotomic factorization, unimodality, and self-duality of weak Bruhat intervals** in Coxeter **Type $A$** (symmetric groups $\mathfrak{S}_n$) and **Type $B_n$** (hyperoctahedral groups $B_n$), motivated by Fan Wei's open problems on weak Bruhat intervals (*Electronic Journal of Combinatorics*, 2012) and the Type-$B$ generalization of Liu–Yu (*JCTA*, 2025).
 
 ## Verification Status
 
 | Metric | Value |
 | --- | --- |
 | **Lean / Mathlib** | `leanprover/lean4:v4.35.0` / `mathlib4 @ v4.35.0` |
-| **Lean Modules** | 29 files (`WeakBruhat.lean`, `WeakBruhat/PolyUnimodal.lean`, 23 Type-$A$ modules, 4 Type-$B$ modules) |
-| **Lines of Lean 4** | 34,676 lines |
-| **Theorems & Lemmas** | 855 machine-checked theorems & lemmas |
-| **Trust Boundary** | **0 `sorry`**, **0 `admit`**, **0 `native_decide`**, **0 warnings**; axioms strictly `[propext, Classical.choice, Quot.sound]` |
+| **Lean Modules** | 76 files including the root module, 22 modules under `TypeB/` and 11 under `Eleven/` |
+| **Lines of Lean 4** | 39,354 lines |
+| **Theorems & Lemmas** | 1,246 `theorem` and `lemma` declarations, including private and attributed declarations |
+| **Interval unimodality** | [Exact thresholds and proof guide](docs/UNIMODALITY_THRESHOLDS.md) |
+| **Trust Boundary** | **0 `sorry`**, **0 `admit`**, **0 `native_decide`**, **0 warnings**. Audited axioms are limited to `[propext, Classical.choice, Quot.sound]`. |
 
 ---
 
 ## Highlights & Main Formalized Theorems
 
-### 1. Coxeter Type $A_n$: Strict Hierarchy & Structural Laws
+### 1. Type $A$ on $n$ letters
 - **Fan Wei (2012) Splitting Theorem** ([`WeakBruhat/RankGen.lean`](WeakBruhat/RankGen.lean)):
   For every separable permutation $\pi \in \mathfrak{S}_n$,
   $$F(\Lambda_\pi, q)\,F(V_\pi, q) = [n]_q!,$$
@@ -33,8 +34,8 @@ A standalone, **zero-`sorry`**, **zero-`native_decide`** Lean 4 / Mathlib formal
   - For **every** separable core $\tau \in \mathfrak{S}_m$ ($m \ge 1$), the $k$-layered spiral shell $\Sigma^k(\tau) \in \mathfrak{S}_{m+2k}$ satisfies `rankGenLower_genSpiralPerm`:
     $$F(\Lambda_{\Sigma^k(\tau)}, q) = F(\Lambda_\tau, q) \prod_{j=0}^{k-1} [m+2j+1]_q.$$
   - Infinite **simple, non-self-dual, rank-symmetric, rank-unimodal** families covering every $n \ge 7$ (both odd and even), including simple non-self-dual separations of `26(b) ⊊ 26(c)` ($\rho_k$) and `26(c) ⊊ 26(a)` ($\omega_4(m)$ with $F(-1) = 0$ evading the $P(-1) \ge 0$ obstruction).
-- **Certified Disproof of Universal Lower-Interval Unimodality ($n = 12$)** ([`WeakBruhat/UnimodalRefutation.lean`](WeakBruhat/UnimodalRefutation.lean)):
-  Kernel-verified disproof `not_allLowerIntervalUnimodalConjecture_12` via $\pi_{12} = (4,5,6,7,1,2,9,10,11,12,3,8)$ exhibiting the strict valley $[q^{10}, q^{11}, q^{12}] = (31, 30, 31)$.
+- **Sharp unimodality threshold for $\mathfrak S_n$** ([`UnimodalEleven.lean`](WeakBruhat/UnimodalEleven.lean)). Every nonempty weak interval is unimodal exactly when $n \le 11$. This bound is unchanged if we restrict to intervals whose rank polynomials are asymmetric.
+  The [twelve-letter counterexample](WeakBruhat/UnimodalRefutation.lean) has coefficients $31,30,31$ in ranks $10,11,12$. It is asymmetric and extends to every larger size. The implication from rank symmetry to unimodality is proved through eleven letters and remains open in general.
 
 ### 2. Coxeter Type $B_n$ (Problem 26(d)): Splitting, Complete Sharp Hierarchy & Disproof
 - **Type-$B$ Separating-Tree Splitting Theorem** ([`WeakBruhat/TypeB/Basic.lean`](WeakBruhat/TypeB/Basic.lean), [`WeakBruhat/TypeB/Separable.lean`](WeakBruhat/TypeB/Separable.lean)):
@@ -47,8 +48,8 @@ A standalone, **zero-`sorry`**, **zero-`native_decide`** Lean 4 / Mathlib formal
     - $26_B(b) \subsetneq 26_B(c)$ for **all $n \ge 2$** (`chainZ m`);
     - $\mathrm{Splits}_B \subsetneq 26_B(b)$ for **all $n \ge 3$** (`nonSepDivY m`), plus `b3_polynomial_set_separation` showing that in $B_3$ the polynomial of $(3,-2,1)$ never occurs for any splitting element;
     - $26_B(c) \subsetneq 26_B(a)$ for **all $n \ge 4$** via the growing-degree rank-unimodal involution family `invFamilyI m` whose generating polynomial satisfies $F(-1) = 0$ yet fails the $\Phi_2$-quotient obstruction (`Q(-1) = -1 < 0`).
-- **Certified Type-$B$ Disproof of Universal Lower-Interval Unimodality ($n = 9$)** ([`WeakBruhat/TypeB/UnimodalRefutation.lean`](WeakBruhat/TypeB/UnimodalRefutation.lean)):
-  Kernel-verified disproof `not_allLowerIntervalUnimodalConjectureB_9` via the 210-element shifted-Young interval $\Lambda_{\mathrm{permB9}}$ (strict partition $(9,7,5,3)$), exhibiting the strict valley $[q^{16}, q^{17}, q^{18}] = (17, 16, 17)$ with zero `native_decide`.
+- **Two sharp unimodality thresholds for $B_n$** ([`UnimodalThreshold.lean`](WeakBruhat/TypeB/UnimodalThreshold.lean), [`RankSymUnimodalSeven.lean`](WeakBruhat/TypeB/RankSymUnimodalSeven.lean)). All nonempty weak intervals are unimodal exactly when $n \le 5$. All rank-symmetric ones are unimodal exactly when $n \le 7$.
+  The first asymmetric counterexample occurs in $B_6$. A signed involution in $B_8$ has symmetric ranks with central coefficients $19,18,19$. Both counterexamples persist under extension by fixed points. The [shifted Young example in $B_9$](WeakBruhat/TypeB/UnimodalRefutation.lean) supplies another witness.
 
 ---
 
@@ -61,9 +62,11 @@ lake exe cache get
 lake build WeakBruhat
 ```
 
+The eleven-letter certificate checks $10!$ groups of eleven polynomials. A cold build can take several hours. See the [proof guide](docs/UNIMODALITY_THRESHOLDS.md#checking-the-proofs) for smaller build targets.
+
 ### Axiom Audit
 
-Run the bundled axiom-verification script covering 16 flagship theorems across Types $A_n$ and $B_n$:
+Run the bundled axiom-verification script covering 33 flagship theorems across Types $A$ and $B$.
 
 ```bash
 lake env lean --stdin < scripts/check_axioms.lean
@@ -73,7 +76,7 @@ Every theorem prints only standard Lean axioms `[propext, Classical.choice, Quot
 
 ---
 
-## Repository Layout
+## Selected Modules and Files
 
 ```text
 .
@@ -92,6 +95,9 @@ Every theorem prints only standard Lean axioms `[propext, Classical.choice, Quot
 │   ├── StrictChain.lean             # Unified Type-A strict hierarchy theorem
 │   ├── Unimodal.lean                # Stanley–Andrews convolution & unimodal infinite families
 │   ├── UnimodalRefutation.lean      # Certified n = 12 Type-A non-unimodal counterexample
+│   ├── Intervals.lean               # Translate arbitrary nonempty intervals to principal ones
+│   ├── UnimodalEleven.lean          # Exact threshold for S_n
+│   ├── Eleven/                      # Kernel checks of the 10! inversion codes
 │   ├── SelfDual.lean                # Universal poset self-duality covering-edge obstruction
 │   ├── SpiralFamily.lean            # Odd spiral family σ_k, r-slices, moments, telescoping sums
 │   ├── GenSpiralFamily.lean         # Universal Separable-Core Spiral Invariance & genRhoPerm
@@ -105,8 +111,11 @@ Every theorem prints only standard Lean axioms `[propext, Classical.choice, Quot
 │       ├── Basic.lean               # Hyperoctahedral group B_n, weak order, Poincaré poly
 │       ├── Separable.lean           # Type-B separating trees & Problem 26(d) splitting theorem
 │       ├── Hierarchy.lean           # Φ_2-quotient obstruction & complete sharp Type-B hierarchy
+│       ├── UnimodalThreshold.lean   # Exact threshold for all Type-B intervals
+│       ├── RankSymUnimodalSeven.lean  # Exact threshold under rank symmetry
 │       └── UnimodalRefutation.lean  # Certified n = 9 Type-B non-unimodal counterexample
 ├── docs/
+│   ├── UNIMODALITY_THRESHOLDS.md    # Statements, counterexamples and proof guide
 │   └── MATHEMATICAL_RESULTS.md      # Detailed mathematical summary & theorem catalog (Chinese)
 ├── scripts/
 │   └── check_axioms.lean            # Automated #print axioms audit for flagship theorems

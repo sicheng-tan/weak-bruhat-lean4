@@ -1,7 +1,7 @@
 # Weak Bruhat 区间形式化数学成果与理论空白梳理（Fan Wei 问题 #26）
 
 > [!NOTE]
-> **库规模与内核认证状态**：本目录及入口文件 [WeakBruhat.lean](../WeakBruhat.lean) 共计 **28 个 Lean 4 模块（含 `TypeB/` 子目录 4 个模块）、34,383 行代码、841 个 `theorem`/`lemma`（其中 Type $B_n$ 新增 8,510 行、214 个定理/引理）**，全部通过 `lake build WeakBruhat` 零错零警告编译，**零 `sorry`、零 `admit`、零 `native_decide`**，公理审计仅依赖 Lean 标准公理 `[propext, Classical.choice, Quot.sound]`。
+> [WeakBruhat.lean](../WeakBruhat.lean) 汇集库中公开结果。[单峰性证明指南](UNIMODALITY_THRESHOLDS.md) 列出 A 型与 B 型的精确界、反例和复核步骤。[公理审计](../scripts/check_axioms.lean) 检查主要定理只依赖标准公理 `propext`、`Classical.choice`、`Quot.sound`。
 >
 > **学术严谨性声明**：本文档严格区分以下四类成果，避免把已有文献结果误报为新发现：
 > 1. **Tier A（填补理论空白 / 全新结构定理与显式无限族）**：直接推进 Fan Wei (2012) 问题 26(a)(b)(c) 开放刻画且未见于既有文献（Wei 2012、Gaetz–Gao 2020、Liu–Yu 2025）的系统结果；
@@ -239,7 +239,13 @@ $$F(\Lambda_\pi, q) := \sum_{u \in \Lambda_\pi} q^{\ell(u)} \in \mathbb{Z}[q], \
   - **Stanton (1990, *JCTA* 54, 41–53)** 在 Young 格中已给出最小非单峰直 Ferrers 图 $\lambda = (8, 8, 4, 4)$（长度 $24$、基数 $361$、谷底 $31, 30, 31$ 位于 $q^{14}, q^{15}, q^{16}$）；经 Grassmannian 排列与 Young 格主理想同构，它已对应到 $\mathfrak{S}_{12}$ 中的非单峰弱 Bruhat 下区间。
   - **本工作的增量贡献**：
     1. **更紧凑的非 Grassmannian 斜形反例**：$\pi_{12}$ 同样位于 $\mathfrak{S}_{12}$，但长度更短（$20 < 24$）、区间规模更小（$330 < 361$）；
-    2. **首次零 `sorry`、零 `native_decide` 的 Lean 4 内核级严格证伪**（纯构造性双射与内核可验证计数，而非信任未认证求值器），彻底划清了“一般下区间单峰性（假）”与“**秩对称下区间单峰性**（`RankSymmetricUnimodalConjecture`，仍开放）”之间的精确边界。
+    2. **反例的非对称性**由 `not_isRankSymmetric_perm12` 给出。总次数为 20，互为镜像的第 8 秩和第 12 秩分别有 26 和 31 个元素。这个反例不涉及 A 型的秩对称单峰性猜想。
+
+### A 型单峰性的精确界
+
+在 $S_n$ 中，$n$ 表示字母数。[UnimodalEleven.lean](../WeakBruhat/UnimodalEleven.lean) 证明，所有非空弱序区间都单峰当且仅当 $n\le 11$。只考察秩不对称的区间，界仍为 $11$。从 $n=12$ 起，每个 $S_n$ 都存在一个秩不对称且不单峰的区间。
+
+[Intervals.lean](../WeakBruhat/Intervals.lean) 将 $[u,v]$ 的相对秩多项式化为 $[1,u^{-1}v]$ 的秩多项式。给排列追加固定点保持这个多项式。因此，十一字母的全覆盖证明可以向下传递，十二字母的反例可以向上传递。对于秩对称的区间，目前这条证明给出 $n\le11$ 的正面结论。
 
 ---
 
@@ -279,7 +285,17 @@ $$F(\Lambda_\pi, q) := \sum_{u \in \Lambda_\pi} q^{\ell(u)} \in \mathbb{Z}[q], \
 - **Lean 模块与主定理**：[TypeB/UnimodalRefutation.lean](../WeakBruhat/TypeB/UnimodalRefutation.lean) — `not_unimodalPoly_rankGenLowerB_permB9`、`not_allLowerIntervalUnimodalConjectureB_9`
 - **数学陈述**：在 $B_9$ 中，取 $w_9^{-1} = (-9, -7, -5, -3, 1, 2, 4, 6, 8)$（满足 $\mathrm{diffInvSetB}(w_9) = \emptyset$），其下弱 Bruhat 区间 $\Lambda_{w_9}$ 共有 **210 个元素**、长度 24，且与严格分拆移位杨格（shifted Young lattice）区间 $\{\mu \text{ strict} \mid \mu \subseteq (9, 7, 5, 3)\}$ 构成精确保秩双射（$\ell_B(u) = \sum \mu_i$）。内核无 `native_decide` 计数认证：
   $$[q^{16}] F(\Lambda_{w_9}, q) = 17 > [q^{17}] F(\Lambda_{w_9}, q) = 16 < [q^{18}] F(\Lambda_{w_9}, q) = 17,$$
-  从而在 **$n = 9$**（比 Type $A_n$ 的 $n = 12$ 整整提前 3 阶，且规模更紧凑：210 元素 vs 330 元素）严格否证了 Type-$B$ 全下区间单峰性猜想 `AllLowerIntervalUnimodalConjectureB 9`。
+  这个例子否证了 `AllLowerIntervalUnimodalConjectureB 9`。更小的反例及其最小性见下节。
+
+### B 型单峰性的两个精确界
+
+| 对 $B_n$ 中所有非空弱序区间的要求 | 成立范围 | 首个反例的连续三个秩数 |
+| --- | --- | --- |
+| 无条件单峰 | $n\le5$ | $B_6$ 第 7 至 9 秩为 $9,8,9$ |
+| 秩不对称时单峰 | $n\le5$ | 同一个 $B_6$ 反例 |
+| 秩对称时单峰 | $n\le7$ | $B_8$ 第 10 至 12 秩为 $19,18,19$ |
+
+[UnimodalThreshold.lean](../WeakBruhat/TypeB/UnimodalThreshold.lean) 与 [RankSymUnimodalSeven.lean](../WeakBruhat/TypeB/RankSymUnimodalSeven.lean) 给出双向证明。$B_6$ 和 $B_7$ 中所有不单峰的区间都不具秩对称性。$B_8$ 中的带符号对合 $(1,5,6,8,2,3,-7,4)$ 则给出一个秩对称的反例。两类反例都能通过追加固定点保持到更高阶。
 
 ---
 
@@ -298,7 +314,7 @@ $$F(\Lambda_\pi, q) := \sum_{u \in \Lambda_\pi} q^{\ell(u)} \in \mathbb{Z}[q], \
 
 ---
 
-## 5. 全库模块与主定理总览表（28 文件，34,383 行，841 个定理/引理）
+## 5. 主要模块与定理索引
 
 | 模块文件 | 行数 | 创新层级 | 核心已认证定理 |
 | :--- | ---: | :---: | :--- |
@@ -315,7 +331,7 @@ $$F(\Lambda_\pi, q) := \sum_{u \in \Lambda_\pi} q^{\ell(u)} \in \mathbb{Z}[q], \
 | [Family24153Mid.lean](../WeakBruhat/Family24153Mid.lean) | 989 | **Tier A** | **`rankGenLower_omega24153Mid`、`eval_neg_one_rankGenLower_omega24153Mid`、`exists_rankSymmetric_not_isCyclotomicProduct`（$n \ge 6$）** |
 | [Family24153Master.lean](../WeakBruhat/Family24153Master.lean) | 1,725 | **Tier A** | **`rankGenLower_omega24153KAC`（3 参数主公式）、`isCyclotomicProduct_omega24153KAC`、`not_dividesQFact_omega24153KAC_diag`、`exists_isCyclotomicProduct_not_dividesQFact`（$n \ge 7$）** |
 | [StrictChain.lean](../WeakBruhat/StrictChain.lean) | 191 | **Tier A** | **`exists_dividesQFact_not_isSeparable`（$n \ge 5$）、`hierarchy_collapse_le_four`（$n \le 4$）、`strict_hierarchy_26abc`（总纲）** |
-| [UnimodalRefutation.lean](../WeakBruhat/UnimodalRefutation.lean) | 855 | **Tier C** | **`not_unimodalPoly_rankGenLower_perm12`、`not_allLowerIntervalUnimodalConjecture_12`**（$n=12$ 紧凑斜形内核反例） |
+| [UnimodalRefutation.lean](../WeakBruhat/UnimodalRefutation.lean) | 867 | **Tier C** | **`not_unimodalPoly_rankGenLower_perm12`、`not_allLowerIntervalUnimodalConjecture_12`**（$n=12$ 紧凑斜形内核反例） |
 | [Unimodal.lean](../WeakBruhat/Unimodal.lean) | 543 | **Tier A** | **`symmetricUnimodalPoly_mul`（卷积定理）、`isRankSymmetricUnimodal_directSumPerm`、`isRankSymmetricUnimodal_inflate24153Last`、`isRankSymmetricUnimodal_omega24153Mid`（非分圆无限族单峰性）** |
 | [SelfDual.lean](../WeakBruhat/SelfDual.lean) | 1,084 | **Tier A** | **`rank12CoverCount_add_adjValDescentCount`、`adjPosDescentCount_eq_val_of_isSelfDualLowerInterval`（偏序自对偶普遍障碍）** |
 | [SpiralFamily.lean](../WeakBruhat/SpiralFamily.lean) | 2,236 | **Tier A** | **`rankGenLower_spiralPerm`、`rankGenLower_spiralPerm_posZero_eq`（$r$-切片）、`spiralMoment1/2`、`etaSum/rhoSum/alphaSum_eq_prod_qInt`** |
@@ -331,11 +347,13 @@ $$F(\Lambda_\pi, q) := \sum_{u \in \Lambda_\pi} q^{\ell(u)} \in \mathbb{Z}[q], \
 | [TypeB/Hierarchy.lean](../WeakBruhat/TypeB/Hierarchy.lean) | 2,905 | **Tier A** | **`eval_neg_one_nonneg_of_isCyclotomicProduct_qInt_two_mul`（$\Phi_2$-商障碍）、`rankGenLowerB_chainZ`、`b3_polynomial_set_separation`、`rankGenLowerB_invFamilyI`、`isRankSymmetricUnimodalB_invFamilyI`、`strict_hierarchy_26B`（$B_n$ 完整严格包含链）** |
 | [TypeB/UnimodalRefutation.lean](../WeakBruhat/TypeB/UnimodalRefutation.lean) | 1,349 | **Tier C** | **`lengthB_permB9`、`coeff_rankGenLowerB_permB9_16/17/18`、`not_unimodalPoly_rankGenLowerB_permB9`、`not_allLowerIntervalUnimodalConjectureB_9`（$B_9$ 210 元素移位杨格内核反例）** |
 
+单峰性临界值及对应的 Lean 模块单列在[证明指南](UNIMODALITY_THRESHOLDS.md)中。
+
 ---
 
 ## 6. 尚未攻克的理论前沿与剩余研究空白（Next Open Frontiers）
 
-在完成上述 34,383 行形式化、**100% 形式化闭环 $\mathfrak{S}_7$ 全部 7 条简单轨道、一般可分离核螺旋不变性定理，以及 Coxeter Type $B_n$（Problem #26(d)）完整分裂与严格包含链体系**之后，Problem #26 暴露出以下极具价值的**下一阶段未解前沿**：
+在完成上述**100% 形式化闭环 $\mathfrak{S}_7$ 全部 7 条简单轨道、一般可分离核螺旋不变性定理，以及 Coxeter Type $B_n$（Problem #26(d)）完整分裂与严格包含链体系**之后，Problem #26 暴露出以下极具价值的**下一阶段未解前沿**：
 
 1. **一般可分离核全家族推广（$\eta(\tau), \alpha(\tau), \mu(\tau)$）与 $n=9$ 新简单轨道挖掘**：
    `GenSpiralFamily.lean` 已完成了 $\Sigma(\tau)$ 与 $\rho(\tau)$ 对**所有可分离核 $\tau \in \mathfrak{S}_k$** 的严格 Lean 4 不变性证明，`MuFamily.lean` 已完成了 $\mu_k = \mu(\mathrm{id}_k)$ 的完整证明。下一步可直接将 `rankGenLower_genSpiralPerm_posZero_eq` 复用至一般 $\eta(\tau), \alpha(\tau)$，并把 `dyckSum` 可分离不变性推广至偶长螺旋核 $\varepsilon(\tau)$ 与 $\mu(\tau)$，同时在 $n=9$ 上对尚未归入螺旋体系的残差简单轨道展开新一轮自动猜想与剥离分析。
@@ -344,7 +362,7 @@ $$F(\Lambda_\pi, q) := \sum_{u \in \Lambda_\pi} q^{\ell(u)} \in \mathbb{Z}[q], \
    - $n \le 7$ 时，所有满足 $F(\Lambda_\pi, q) \mid [n]_q!$ 的排列其生成多项式均碰巧落入可分离排列的多项式集合内；但在 $n = 8$ 上出现 **135 个真反例**，表明 26(b) 不仅在排列层面、连在多项式层面也严格大于可分离类，待机制化形式化证明。
 3. **精确阈值下界的双侧形式化补全**：
    将经 Python 全检成立的“$n=5$ 时 26(a) = 26(c)”以及“$n=5, 6$ 时 26(b) = 26(c)”补全为 Lean 内核定理，使三个相变阈值（$n=5, 6, 7$）达到 100% 双侧内核认证。
-4. **秩对称下区间单峰性猜想（`RankSymmetricUnimodalConjecture`）的全局证明**：
-   一般弱 Bruhat 下区间单峰性已在 $n=12$ 被否证，而**加上秩对称条件后**，我们在 $n \le 8$ 全量排列、$n=9$ 全量 5,240 个对合/反补对合、$n \le 44$ 180°-对称斜形与 $n \le 36$ 反对角对称斜形上均未发现反例（0 反例），并已对可分离排列、$24153$ 膨胀族、非分圆族 $\omega_{1,b}$、一般可分离核螺旋族 $\Sigma(\tau), \rho(\tau)$、无穷简单族 $\eta_k, \alpha_k, \mu_k$ 以及非分圆单峰膨胀族 $\omega_4(m)$ 完成形式化正证明。全局证明（尤其针对一般对合与非自对偶简单核）仍完全开放，可能需要借助 Hard Lefschetz / 组合 Hodge 理论或新的构造性对合匹配。
+4. **A 型秩对称下区间单峰性猜想（`RankSymmetricUnimodalConjecture`）**
+   对所有 $n\le 11$，`rankSymmetricUnimodal_allIntervals_le_eleven` 已形式化证明秩对称的弱序区间单峰。十二字母的反例不具秩对称性。一般情形仍待解决。已有的无限族结果覆盖可分离排列、$24153$ 膨胀族、非分圆族 $\omega_{1,b}$、一般可分离核螺旋族 $\Sigma(\tau), \rho(\tau)$、无穷简单族 $\eta_k, \alpha_k, \mu_k$ 和非分圆单峰膨胀族 $\omega_4(m)$。
 5. **Gaetz–Gao (2020) 分裂逆方向与 Problem 26(d)（$D_n, F_4$ 等 Coxeter 群）**：
    在 [Conjecture.lean](../WeakBruhat/Conjecture.lean) 中已形式化陈述 `SplittingCharacterization`（$F(\Lambda_\pi)F(V_\pi) = [n]_q! \iff \mathrm{IsSeparable}(\pi)$），其逆方向及 $D_n$ 型推广是通往一般有限 Coxeter 群理论的下一步里程碑。
