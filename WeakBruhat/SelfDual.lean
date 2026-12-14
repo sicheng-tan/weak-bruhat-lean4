@@ -24,6 +24,10 @@ Bruhat intervals `Λ_π = [id, π]_R`:
 * **Universal Poset Self-Duality Obstruction (`adjPosDescentCount_eq_val_of_isSelfDualLowerInterval`)**:
   $$\Lambda_\pi \cong \Lambda_\pi^{\mathrm{op}} \;\Longrightarrow\;
     \mathrm{adjPosDescentCount}(\pi) = \mathrm{adjValDescentCount}(\pi).$$
+* **Rank-1 Atom Up-Degree Profile Obstruction (`valDescentUpDegCount_eq_inv_of_isSelfDualLowerInterval`)**:
+  $$\Lambda_\pi \cong \Lambda_\pi^{\mathrm{op}} \;\Longrightarrow\;
+    \forall d,\; |\{i \in \mathrm{valDes}(\pi) \mid \deg^+_1(\pi, i) = d\}| =
+      |\{i \in \mathrm{valDes}(\pi^{-1}) \mid \deg^+_1(\pi^{-1}, i) = d\}|.$$
 -/
 
 @[expose] public section
@@ -499,13 +503,12 @@ private lemma exists_orderIso_inv_of_isSelfDualLowerInterval {π : Perm (Fin n)}
     dsimp only [Equiv.trans_apply, ψ, ψ_to] at hback
     simpa [inv_inv, mul_assoc] using hback
 
-private lemma orderIso_preserves_stats {π : Perm (Fin n)}
+private lemma orderIso_preserves_length_one_two {π : Perm (Fin n)}
     (φ : { u : Perm (Fin n) // u ∈ lowerInterval π } ≃
          { v : Perm (Fin n) // v ∈ lowerInterval π⁻¹ })
     (hφ : ∀ u₁ u₂, u₁.1 ≤ᵂ u₂.1 ↔ (φ u₁).1 ≤ᵂ (φ u₂).1) :
-    valDescentCount π = valDescentCount π⁻¹ ∧
-    valInv2Count π = valInv2Count π⁻¹ ∧
-    rank12CoverCount π = rank12CoverCount π⁻¹ := by
+    (∀ u, length (φ u).1 = 1 ↔ length u.1 = 1) ∧
+    (∀ v, length (φ v).1 = 2 ↔ length v.1 = 2) := by
   have h1_mem : (1 : Perm (Fin n)) ∈ lowerInterval π := mem_lowerInterval.mpr (one_weakLE π)
   have h1_mem' : (1 : Perm (Fin n)) ∈ lowerInterval π⁻¹ := mem_lowerInterval.mpr (one_weakLE π⁻¹)
   have hφ_one : ∀ u, (φ u).1 = 1 ↔ u.1 = 1 := by
@@ -574,6 +577,16 @@ private lemma orderIso_preserves_stats {π : Perm (Fin n)}
       · right
         have : φ w' = φ v := congrArg φ (Subtype.ext h2)
         simpa [w'] using congrArg Subtype.val this
+  exact ⟨hφ_len1, hφ_len2⟩
+
+private lemma orderIso_preserves_stats {π : Perm (Fin n)}
+    (φ : { u : Perm (Fin n) // u ∈ lowerInterval π } ≃
+         { v : Perm (Fin n) // v ∈ lowerInterval π⁻¹ })
+    (hφ : ∀ u₁ u₂, u₁.1 ≤ᵂ u₂.1 ↔ (φ u₁).1 ≤ᵂ (φ u₂).1) :
+    valDescentCount π = valDescentCount π⁻¹ ∧
+    valInv2Count π = valInv2Count π⁻¹ ∧
+    rank12CoverCount π = rank12CoverCount π⁻¹ := by
+  obtain ⟨hφ_len1, hφ_len2⟩ := orderIso_preserves_length_one_two φ hφ
   -- Now compare cardinalities of rank-1, rank-2, and rank-(1,2) covering pairs!
   have hc1 : ((lowerInterval π).filter fun u ↦ length u = 1).card =
       ((lowerInterval π⁻¹).filter fun v ↦ length v = 1).card := by
@@ -1080,5 +1093,537 @@ public theorem adjPosDescentCount_eq_val_of_isSelfDualLowerInterval {π : Perm (
   rw [hd, hi2, hc12] at h1
   unfold adjPosDescentCount
   omega
+
+/-! ## Local Rank-1 Atom Up-Degree Profile Obstruction -/
+
+private lemma comm_swap_adj {a b : Fin n} (ha : a.val + 1 < n) (hb : b.val + 1 < n)
+    (h : b.val + 2 ≤ a.val) :
+    Equiv.swap a ⟨a.val + 1, ha⟩ * Equiv.swap b ⟨b.val + 1, hb⟩ =
+      Equiv.swap b ⟨b.val + 1, hb⟩ * Equiv.swap a ⟨a.val + 1, ha⟩ := by
+  let a1 : Fin n := ⟨a.val + 1, ha⟩
+  let b1 : Fin n := ⟨b.val + 1, hb⟩
+  have hd1 : a ≠ b := fun heq ↦ by have := congrArg Fin.val heq; omega
+  have hd2 : a ≠ b1 := fun heq ↦ by have := congrArg Fin.val heq; dsimp only [b1] at this; omega
+  have hd3 : a1 ≠ b := fun heq ↦ by have := congrArg Fin.val heq; dsimp only [a1] at this; omega
+  have hd4 : a1 ≠ b1 := fun heq ↦ by have := congrArg Fin.val heq; dsimp only [a1, b1] at this; omega
+  apply Equiv.Perm.ext; intro x
+  change Equiv.swap a a1 (Equiv.swap b b1 x) = Equiv.swap b b1 (Equiv.swap a a1 x)
+  by_cases hxb : x = b
+  · subst hxb; rw [Equiv.swap_apply_left, Equiv.swap_apply_of_ne_of_ne hd2.symm hd4.symm,
+      Equiv.swap_apply_of_ne_of_ne hd1.symm hd3.symm, Equiv.swap_apply_left]
+  · by_cases hxb1 : x = b1
+    · subst hxb1; rw [Equiv.swap_apply_right, Equiv.swap_apply_of_ne_of_ne hd1.symm hd3.symm,
+        Equiv.swap_apply_of_ne_of_ne hd2.symm hd4.symm, Equiv.swap_apply_right]
+    · rw [Equiv.swap_apply_of_ne_of_ne hxb hxb1]
+      by_cases hxa : x = a
+      · subst hxa; rw [Equiv.swap_apply_left, Equiv.swap_apply_of_ne_of_ne hd3 hd4]
+      · by_cases hxa1 : x = a1
+        · subst hxa1; rw [Equiv.swap_apply_right, Equiv.swap_apply_of_ne_of_ne hd1 hd2]
+        · rw [Equiv.swap_apply_of_ne_of_ne hxa hxa1, Equiv.swap_apply_of_ne_of_ne hxb hxb1]
+
+private lemma invSet_comm_swaps_sym {a b : Fin n} (ha : a.val + 1 < n) (hb : b.val + 1 < n)
+    (hsep : a.val + 2 ≤ b.val ∨ b.val + 2 ≤ a.val) :
+    invSet (Equiv.swap a ⟨a.val + 1, ha⟩ * Equiv.swap b ⟨b.val + 1, hb⟩) =
+      {(a, ⟨a.val + 1, ha⟩), (b, ⟨b.val + 1, hb⟩)} := by
+  rcases hsep with h | h
+  · exact invSet_comm_swaps ha hb h
+  · rw [comm_swap_adj ha hb h, invSet_comm_swaps hb ha h, Finset.pair_comm]
+
+open Classical in
+/-- Number of rank-2 elements `v ∈ lowerInterval π` covering the rank-1 element `u`. -/
+public noncomputable def rank1UpDegree (π u : Perm (Fin n)) : ℕ :=
+  ((lowerInterval π).filter fun v ↦ length v = 2 ∧ u ≤ᵂ v).card
+
+open Classical in
+/-- Number of rank-1 elements in `lowerInterval π` with rank-1 up-degree `d`. -/
+public noncomputable def rank1UpDegreeCount (π : Perm (Fin n)) (d : ℕ) : ℕ :=
+  ((lowerInterval π).filter fun u ↦ length u = 1 ∧ rank1UpDegree π u = d).card
+
+open Classical in
+/-- Combinatorial up-degree of a value-descent index `i ∈ valDescentSet π`:
+non-adjacent value descents `k` (`|k - i| ≥ 2`) plus 1 if `(i, i+2) ∈ invSet π`
+plus 1 if `0 < i` and `(i-1, i+1) ∈ invSet π`. -/
+public noncomputable def valDescentUpDeg (π : Perm (Fin n)) (i : Fin n) : ℕ :=
+  ((valDescentSet π).filter fun k ↦ i.val + 2 ≤ k.val ∨ k.val + 2 ≤ i.val).card +
+  (if ∃ hi : i.val + 2 < n, (i, ⟨i.val + 2, hi⟩) ∈ invSet π then 1 else 0) +
+  (if ∃ hi : 0 < i.val ∧ i.val + 1 < n,
+      (⟨i.val - 1, by omega⟩, ⟨i.val + 1, hi.2⟩) ∈ invSet π then 1 else 0)
+
+open Classical in
+/-- Number of value descents `i ∈ valDescentSet π` with combinatorial up-degree `d`. -/
+public noncomputable def valDescentUpDegCount (π : Perm (Fin n)) (d : ℕ) : ℕ :=
+  ((valDescentSet π).filter fun i ↦ valDescentUpDeg π i = d).card
+
+/-- Poset self-duality of `Λ_π` preserves the multiset of rank-1 atom up-degrees
+against `Λ_{π⁻¹}`. -/
+public theorem rank1UpDegreeCount_eq_inv_of_isSelfDualLowerInterval {π : Perm (Fin n)}
+    (hsd : IsSelfDualLowerInterval π) (d : ℕ) :
+    rank1UpDegreeCount π d = rank1UpDegreeCount π⁻¹ d := by
+  classical
+  obtain ⟨φ, hφ⟩ := exists_orderIso_inv_of_isSelfDualLowerInterval hsd
+  obtain ⟨hφ_len1, hφ_len2⟩ := orderIso_preserves_length_one_two φ hφ
+  have hup_eq : ∀ u : { w : Perm (Fin n) // w ∈ lowerInterval π },
+      rank1UpDegree π u.1 = rank1UpDegree π⁻¹ (φ u).1 := by
+    intro u
+    unfold rank1UpDegree
+    refine Finset.card_bij (fun v hv ↦ (φ ⟨v, (Finset.mem_filter.mp hv).1⟩).1) ?_ ?_ ?_
+    · intro v hv
+      rcases Finset.mem_filter.mp hv with ⟨hvm, hv2, huv⟩
+      exact Finset.mem_filter.mpr
+        ⟨(φ ⟨v, hvm⟩).2, (hφ_len2 ⟨v, hvm⟩).mpr hv2, (hφ u ⟨v, hvm⟩).mp huv⟩
+    · intro v₁ _ v₂ _ heq
+      exact congrArg Subtype.val (φ.injective (Subtype.ext heq))
+    · intro w hw
+      rcases Finset.mem_filter.mp hw with ⟨hwm, hw2, huw⟩
+      let v := φ.symm ⟨w, hwm⟩
+      refine ⟨v.1, Finset.mem_filter.mpr ⟨v.2, (hφ_len2 v).mp (by simpa [v] using hw2),
+        (hφ u v).mpr (by simpa [v] using huw)⟩, by simp [v]⟩
+  unfold rank1UpDegreeCount
+  refine Finset.card_bij (fun u hu ↦ (φ ⟨u, (Finset.mem_filter.mp hu).1⟩).1) ?_ ?_ ?_
+  · intro u hu
+    rcases Finset.mem_filter.mp hu with ⟨hum, hu1, hud⟩
+    exact Finset.mem_filter.mpr
+      ⟨(φ ⟨u, hum⟩).2, (hφ_len1 ⟨u, hum⟩).mpr hu1, by rw [← hup_eq ⟨u, hum⟩]; exact hud⟩
+  · intro u₁ _ u₂ _ heq
+    exact congrArg Subtype.val (φ.injective (Subtype.ext heq))
+  · intro w hw
+    rcases Finset.mem_filter.mp hw with ⟨hwm, hw1, hwd⟩
+    let u := φ.symm ⟨w, hwm⟩
+    refine ⟨u.1, Finset.mem_filter.mpr ⟨u.2, (hφ_len1 u).mp (by simpa [u] using hw1), ?_⟩,
+      by simp [u]⟩
+    rw [hup_eq u]
+    simpa [u] using hwd
+
+private lemma invSet_three_cycle_left_hi {i : Fin n} (hi : i.val + 1 < n) (hi2 : i.val + 2 < n) :
+    invSet (Equiv.swap i ⟨i.val + 1, hi⟩ * Equiv.swap ⟨i.val + 1, hi⟩ ⟨i.val + 2, hi2⟩) =
+      {(i, ⟨i.val + 1, hi⟩), (i, ⟨i.val + 2, hi2⟩)} := by
+  have h3 := invSet_three_cycle_left (i := i) hi2
+  have heq_sw : Equiv.swap i ⟨i.val + 1, by omega⟩ *
+      Equiv.swap ⟨i.val + 1, by omega⟩ ⟨i.val + 2, hi2⟩ =
+      Equiv.swap i ⟨i.val + 1, hi⟩ * Equiv.swap ⟨i.val + 1, hi⟩ ⟨i.val + 2, hi2⟩ := rfl
+  rw [heq_sw] at h3
+  exact h3
+
+private lemma invSet_three_cycle_right_hi {i : Fin n} (hi0 : 0 < i.val) (hi : i.val + 1 < n) :
+    invSet (Equiv.swap i ⟨i.val + 1, hi⟩ * Equiv.swap ⟨i.val - 1, by omega⟩ i) =
+      {(i, ⟨i.val + 1, hi⟩), (⟨i.val - 1, by omega⟩, ⟨i.val + 1, hi⟩)} := by
+  let iPrev : Fin n := ⟨i.val - 1, by omega⟩
+  have hiPrev2 : iPrev.val + 2 < n := by dsimp [iPrev]; omega
+  have h3 := invSet_three_cycle_right (i := iPrev) hiPrev2
+  have heq_sw : Equiv.swap ⟨iPrev.val + 1, by omega⟩ ⟨iPrev.val + 2, hiPrev2⟩ *
+      Equiv.swap iPrev ⟨iPrev.val + 1, by omega⟩ =
+      Equiv.swap i ⟨i.val + 1, hi⟩ * Equiv.swap ⟨i.val - 1, by omega⟩ i := by
+    have ha : (⟨iPrev.val + 1, by omega⟩ : Fin n) = i := Fin.ext (by dsimp [iPrev]; omega)
+    have hb : (⟨iPrev.val + 2, hiPrev2⟩ : Fin n) = ⟨i.val + 1, hi⟩ :=
+      Fin.ext (by dsimp [iPrev]; omega)
+    have hc : iPrev = ⟨i.val - 1, by omega⟩ := rfl
+    rw [ha, hb, hc]
+  rw [heq_sw] at h3
+  rw [h3]
+  congr 1
+  · exact Prod.ext (Fin.ext (by dsimp [iPrev]; omega)) (Fin.ext (by dsimp [iPrev]; omega))
+  · congr 1
+    exact Prod.ext rfl (Fin.ext (by dsimp [iPrev]; omega))
+
+/-- Exact combinatorial formula for the rank-1 atom up-degree in `Λ_π`:
+for `i ∈ valDescentSet π`, `rank1UpDegree π s_i = valDescentUpDeg π i`. -/
+public theorem rank1UpDegree_swap_adj {π : Perm (Fin n)} {i : Fin n} (hi : i.val + 1 < n)
+    (hmem : (i, ⟨i.val + 1, hi⟩) ∈ invSet π) :
+    rank1UpDegree π (Equiv.swap i ⟨i.val + 1, hi⟩) = valDescentUpDeg π i := by
+  classical
+  let s := Equiv.swap i ⟨i.val + 1, hi⟩
+  let S := (lowerInterval π).filter fun v ↦ length v = 2 ∧ s ≤ᵂ v
+  let K_comm := (valDescentSet π).filter fun k ↦ i.val + 2 ≤ k.val ∨ k.val + 2 ≤ i.val
+  let S_comm : Finset (Perm (Fin n)) := K_comm.image fun k ↦
+    if hk : k.val + 1 < n then s * Equiv.swap k ⟨k.val + 1, hk⟩ else 1
+  let P_left : Prop := ∃ hi2 : i.val + 2 < n, (i, ⟨i.val + 2, hi2⟩) ∈ invSet π
+  let P_right : Prop := ∃ hi' : 0 < i.val ∧ i.val + 1 < n,
+    (⟨i.val - 1, by omega⟩, ⟨i.val + 1, hi'.2⟩) ∈ invSet π
+  let S_left : Finset (Perm (Fin n)) :=
+    if hL : P_left then
+      {s * Equiv.swap ⟨i.val + 1, hi⟩ ⟨i.val + 2, hL.choose⟩}
+    else ∅
+  let S_right : Finset (Perm (Fin n)) :=
+    if hR : P_right then
+      {s * Equiv.swap ⟨i.val - 1, by omega⟩ i}
+    else ∅
+  have hS_comm_card : S_comm.card = K_comm.card := by
+    rw [Finset.card_image_of_injOn]
+    intro k₁ hk₁ k₂ hk₂ heq
+    have hk1_mem := Finset.mem_filter.mp hk₁
+    have hk2_mem := Finset.mem_filter.mp hk₂
+    have hk1_lt : k₁.val + 1 < n := (Finset.mem_filter.mp hk1_mem.1).2.choose
+    have hk2_lt : k₂.val + 1 < n := (Finset.mem_filter.mp hk2_mem.1).2.choose
+    simp only [hk1_lt, hk2_lt, ↓reduceDIte] at heq
+    have hinv := congrArg invSet heq
+    rw [invSet_comm_swaps_sym hi hk1_lt hk1_mem.2, invSet_comm_swaps_sym hi hk2_lt hk2_mem.2] at hinv
+    have hk1_in : (k₁, (⟨k₁.val + 1, hk1_lt⟩ : Fin n)) ∈
+        ({(i, (⟨i.val + 1, hi⟩ : Fin n)), (k₂, (⟨k₂.val + 1, hk2_lt⟩ : Fin n))} :
+          Finset (Fin n × Fin n)) := by
+      rw [← hinv]; simp
+    simp only [Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq] at hk1_in
+    rcases hk1_in with ⟨h1, _⟩ | ⟨h1, _⟩
+    · exfalso; rw [h1] at hk1_mem; omega
+    · exact h1
+  have hS_left_card : S_left.card = if P_left then 1 else 0 := by
+    by_cases hL : P_left <;> simp [S_left, hL]
+  have hS_right_card : S_right.card = if P_right then 1 else 0 := by
+    by_cases hR : P_right <;> simp [S_right, hR]
+  have hdisj_cl : Disjoint S_comm S_left := by
+    rw [Finset.disjoint_left]
+    intro v hv1 hv2
+    rcases Finset.mem_image.mp hv1 with ⟨k, hk, rfl⟩
+    have hk_mem := Finset.mem_filter.mp hk
+    have hk_lt : k.val + 1 < n := (Finset.mem_filter.mp hk_mem.1).2.choose
+    by_cases hL : P_left
+    · simp only [S_left, hL, ↓reduceDIte, Finset.mem_singleton] at hv2
+      simp only [hk_lt, ↓reduceDIte] at hv2
+      have hinv := congrArg invSet hv2
+      rw [invSet_comm_swaps_sym hi hk_lt hk_mem.2,
+        show s * Equiv.swap ⟨i.val + 1, hi⟩ ⟨i.val + 2, hL.choose⟩ =
+          Equiv.swap i ⟨i.val + 1, hi⟩ * Equiv.swap ⟨i.val + 1, hi⟩ ⟨i.val + 2, hL.choose⟩ from rfl,
+        invSet_three_cycle_left_hi hi hL.choose] at hinv
+      have hpair : (i, (⟨i.val + 2, hL.choose⟩ : Fin n)) ∈
+          ({(i, (⟨i.val + 1, hi⟩ : Fin n)), (k, (⟨k.val + 1, hk_lt⟩ : Fin n))} :
+            Finset (Fin n × Fin n)) := by
+        rw [hinv]; simp
+      simp only [Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq] at hpair
+      rcases hpair with ⟨_, h2⟩ | ⟨h1, h2⟩
+      · have h2v := congrArg Fin.val h2; dsimp at h2v; omega
+      · have h1v := congrArg Fin.val h1; have h2v := congrArg Fin.val h2; dsimp at h1v h2v; omega
+    · simp [S_left, hL] at hv2
+  have hdisj_cr : Disjoint S_comm S_right := by
+    rw [Finset.disjoint_left]
+    intro v hv1 hv2
+    rcases Finset.mem_image.mp hv1 with ⟨k, hk, rfl⟩
+    have hk_mem := Finset.mem_filter.mp hk
+    have hk_lt : k.val + 1 < n := (Finset.mem_filter.mp hk_mem.1).2.choose
+    by_cases hR : P_right
+    · have hi0 : 0 < i.val := hR.choose.1
+      simp only [S_right, hR, ↓reduceDIte, Finset.mem_singleton] at hv2
+      simp only [hk_lt, ↓reduceDIte] at hv2
+      have hinv := congrArg invSet hv2
+      rw [invSet_comm_swaps_sym hi hk_lt hk_mem.2,
+        show s * Equiv.swap ⟨i.val - 1, by omega⟩ i =
+          Equiv.swap i ⟨i.val + 1, hi⟩ * Equiv.swap ⟨i.val - 1, by omega⟩ i from rfl,
+        invSet_three_cycle_right_hi hR.choose.1 hi] at hinv
+      have hpair : ((⟨i.val - 1, by omega⟩ : Fin n), (⟨i.val + 1, hi⟩ : Fin n)) ∈
+          ({(i, (⟨i.val + 1, hi⟩ : Fin n)), (k, (⟨k.val + 1, hk_lt⟩ : Fin n))} :
+            Finset (Fin n × Fin n)) := by
+        rw [hinv]; simp
+      simp only [Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq] at hpair
+      rcases hpair with ⟨h1, _⟩ | ⟨h1, h2⟩
+      · have h1v := congrArg Fin.val h1; dsimp at h1v; omega
+      · have h1v := congrArg Fin.val h1; have h2v := congrArg Fin.val h2; dsimp at h1v h2v; omega
+    · simp [S_right, hR] at hv2
+  have hdisj_lr : Disjoint S_left S_right := by
+    rw [Finset.disjoint_left]
+    intro v hv1 hv2
+    by_cases hL : P_left <;> by_cases hR : P_right
+    · simp only [S_left, S_right, hL, hR, ↓reduceDIte, Finset.mem_singleton] at hv1 hv2
+      rw [hv1] at hv2
+      have hinv := congrArg invSet hv2
+      rw [show s * Equiv.swap ⟨i.val + 1, hi⟩ ⟨i.val + 2, hL.choose⟩ =
+          Equiv.swap i ⟨i.val + 1, hi⟩ * Equiv.swap ⟨i.val + 1, hi⟩ ⟨i.val + 2, hL.choose⟩ from rfl,
+        show s * Equiv.swap ⟨i.val - 1, by omega⟩ i =
+          Equiv.swap i ⟨i.val + 1, hi⟩ * Equiv.swap ⟨i.val - 1, by omega⟩ i from rfl,
+        invSet_three_cycle_left_hi hi hL.choose, invSet_three_cycle_right_hi hR.choose.1 hi] at hinv
+      have hpair : (i, (⟨i.val + 2, hL.choose⟩ : Fin n)) ∈
+          ({(i, (⟨i.val + 1, hi⟩ : Fin n)),
+            ((⟨i.val - 1, by omega⟩ : Fin n), (⟨i.val + 1, hi⟩ : Fin n))} :
+            Finset (Fin n × Fin n)) := by
+        rw [← hinv]; simp
+      simp only [Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq] at hpair
+      rcases hpair with ⟨_, h2⟩ | ⟨_, h2⟩ <;>
+        (have := congrArg Fin.val h2; dsimp at this; omega)
+    · simp [S_right, hR] at hv2
+    · simp [S_left, hL] at hv1
+    · simp [S_left, hL] at hv1
+  have hunion : S = S_comm ∪ S_left ∪ S_right := by
+    ext v
+    rw [Finset.mem_union, Finset.mem_union]
+    constructor
+    · intro hv
+      rcases Finset.mem_filter.mp hv with ⟨hvm, hv2, hsv⟩
+      have hv_sub : invSet v ⊆ invSet π := mem_lowerInterval.mp hvm
+      have hs_mem : (i, ⟨i.val + 1, hi⟩) ∈ invSet v := by
+        have hsub : invSet s ⊆ invSet v := hsv
+        rw [invSet_swap_adj, Finset.singleton_subset_iff] at hsub
+        exact hsub
+      rcases length_eq_two_classification hv2 with
+        ⟨a, b, ha, hb, hab, hveq⟩ | ⟨a, ha, hveq⟩ | ⟨a, ha, hveq⟩
+      · left; left
+        rw [hveq] at hs_mem hv_sub ⊢
+        rw [invSet_comm_swaps ha hb hab] at hs_mem hv_sub
+        simp only [Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq] at hs_mem
+        rcases hs_mem with ⟨rfl, _⟩ | ⟨rfl, _⟩
+        · have hb_in : b ∈ valDescentSet π :=
+            Finset.mem_filter.mpr ⟨Finset.mem_univ _, hb, hv_sub (by simp)⟩
+          refine Finset.mem_image.mpr ⟨b, Finset.mem_filter.mpr ⟨hb_in, Or.inl hab⟩, ?_⟩
+          simp [hb, s]
+        · have ha_in : a ∈ valDescentSet π :=
+            Finset.mem_filter.mpr ⟨Finset.mem_univ _, ha, hv_sub (by simp)⟩
+          refine Finset.mem_image.mpr ⟨a, Finset.mem_filter.mpr ⟨ha_in, Or.inr hab⟩, ?_⟩
+          simp only [ha, ↓reduceDIte]
+          exact comm_swap_adj hi ha hab
+      · left; right
+        rw [hveq] at hs_mem hv_sub ⊢
+        rw [invSet_three_cycle_left ha] at hs_mem hv_sub
+        simp only [Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq] at hs_mem
+        have hai : a = i := by
+          rcases hs_mem with ⟨h, _⟩ | ⟨h1, h2⟩
+          · exact h.symm
+          · exfalso; have := congrArg Fin.val h2; dsimp at this; omega
+        subst hai
+        have hL : P_left := ⟨ha, hv_sub (by simp)⟩
+        simp only [S_left, hL, ↓reduceDIte, Finset.mem_singleton]
+        rfl
+      · right
+        rw [hveq] at hs_mem hv_sub ⊢
+        rw [invSet_three_cycle_right ha] at hs_mem hv_sub
+        simp only [Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq] at hs_mem
+        have ha_val : a.val + 1 = i.val := by
+          rcases hs_mem with ⟨h1, _⟩ | ⟨h1, h2⟩
+          · exact (congrArg Fin.val h1).symm
+          · exfalso; have := congrArg Fin.val h2; dsimp at this; omega
+        have hR : P_right := ⟨⟨by omega, hi⟩, by
+          have hm := hv_sub (Finset.mem_insert_of_mem (Finset.mem_singleton_self _))
+          convert hm using 1
+          exact Prod.ext (Fin.ext (by dsimp; omega)) (Fin.ext (by dsimp; omega))⟩
+        simp only [S_right, hR, ↓reduceDIte, Finset.mem_singleton]
+        congr 2 <;> apply Fin.ext <;> (dsimp; omega)
+    · intro hv
+      rcases hv with (hv | hv) | hv
+      · rcases Finset.mem_image.mp hv with ⟨k, hk, rfl⟩
+        have hk_mem := Finset.mem_filter.mp hk
+        have hk_lt : k.val + 1 < n := (Finset.mem_filter.mp hk_mem.1).2.choose
+        have hk_inv : (k, ⟨k.val + 1, hk_lt⟩) ∈ invSet π :=
+          (Finset.mem_filter.mp hk_mem.1).2.choose_spec
+        simp only [hk_lt, ↓reduceDIte]
+        have hinv := invSet_comm_swaps_sym hi hk_lt hk_mem.2
+        have hne : (i, (⟨i.val + 1, hi⟩ : Fin n)) ≠ (k, ⟨k.val + 1, hk_lt⟩) := by
+          intro h; have := congrArg (fun p : Fin n × Fin n ↦ p.1.val) h; dsimp at this; omega
+        refine Finset.mem_filter.mpr ⟨mem_lowerInterval.mpr ?_, ?_, ?_⟩
+        · rw [WeakLE, hinv]
+          intro p hp; simp only [Finset.mem_insert, Finset.mem_singleton] at hp
+          rcases hp with rfl | rfl <;> assumption
+        · rw [length, hinv, Finset.card_pair hne]
+        · rw [WeakLE, invSet_swap_adj, hinv]; simp
+      · by_cases hL : P_left
+        · simp only [S_left, hL, ↓reduceDIte, Finset.mem_singleton] at hv
+          subst hv
+          have h3L := invSet_three_cycle_left_hi hi hL.choose
+          have hne : (i, (⟨i.val + 1, hi⟩ : Fin n)) ≠ (i, ⟨i.val + 2, hL.choose⟩) := by
+            intro h; have := congrArg (fun p : Fin n × Fin n ↦ p.2.val) h; dsimp at this; omega
+          refine Finset.mem_filter.mpr ⟨mem_lowerInterval.mpr ?_, ?_, ?_⟩
+          · rw [WeakLE, h3L]
+            intro p hp; simp only [Finset.mem_insert, Finset.mem_singleton] at hp
+            rcases hp with rfl | rfl
+            · exact hmem
+            · exact hL.choose_spec
+          · rw [length, h3L, Finset.card_pair hne]
+          · rw [WeakLE, invSet_swap_adj, h3L]; simp
+        · simp [S_left, hL] at hv
+      · by_cases hR : P_right
+        · have hi0 : 0 < i.val := hR.choose.1
+          simp only [S_right, hR, ↓reduceDIte, Finset.mem_singleton] at hv
+          subst hv
+          have h3R := invSet_three_cycle_right_hi hR.choose.1 hi
+          have hne : (i, (⟨i.val + 1, hi⟩ : Fin n)) ≠ (⟨i.val - 1, by omega⟩, ⟨i.val + 1, hi⟩) := by
+            intro h; have := congrArg (fun p : Fin n × Fin n ↦ p.1.val) h; dsimp at this; omega
+          refine Finset.mem_filter.mpr ⟨mem_lowerInterval.mpr ?_, ?_, ?_⟩
+          · rw [WeakLE, h3R]
+            intro p hp; simp only [Finset.mem_insert, Finset.mem_singleton] at hp
+            rcases hp with rfl | rfl
+            · exact hmem
+            · exact hR.choose_spec
+          · rw [length, h3R, Finset.card_pair hne]
+          · rw [WeakLE, invSet_swap_adj, h3R]; simp
+        · simp [S_right, hR] at hv
+  change S.card = valDescentUpDeg π i
+  rw [hunion, Finset.card_union_of_disjoint (Finset.disjoint_union_left.mpr ⟨hdisj_cr, hdisj_lr⟩),
+    Finset.card_union_of_disjoint hdisj_cl, hS_comm_card, hS_left_card, hS_right_card]
+  rfl
+
+/-- Exact combinatorial identity: `rank1UpDegreeCount π d = valDescentUpDegCount π d`. -/
+public theorem rank1UpDegreeCount_eq_valDescentUpDegCount (π : Perm (Fin n)) (d : ℕ) :
+    rank1UpDegreeCount π d = valDescentUpDegCount π d := by
+  classical
+  unfold rank1UpDegreeCount valDescentUpDegCount
+  symm
+  refine Finset.card_bij
+    (fun i hi ↦ Equiv.swap i ⟨i.val + 1, (Finset.mem_filter.mp (Finset.mem_filter.mp hi).1).2.choose⟩)
+    ?_ ?_ ?_
+  · intro i hi
+    rcases Finset.mem_filter.mp hi with ⟨hi_des, hdeg⟩
+    have hmem := (Finset.mem_filter.mp hi_des).2
+    have hilt := hmem.choose
+    have hinv := hmem.choose_spec
+    refine Finset.mem_filter.mpr ⟨mem_lowerInterval.mpr ?_, ?_, ?_⟩
+    · rw [WeakLE, invSet_swap_adj, Finset.singleton_subset_iff]; exact hinv
+    · rw [length, invSet_swap_adj, Finset.card_singleton]
+    · rw [rank1UpDegree_swap_adj hilt hinv]; exact hdeg
+  · intro i₁ hi₁ i₂ hi₂ heq
+    have hinv := congrArg invSet heq
+    rw [invSet_swap_adj, invSet_swap_adj, Finset.singleton_inj] at hinv
+    exact congrArg Prod.fst hinv
+  · intro u hu
+    rcases Finset.mem_filter.mp hu with ⟨hum, hu1, hdeg⟩
+    rcases exists_swap_adj_of_length_eq_one hu1 with ⟨i, hi, rfl⟩
+    have hinv : (i, ⟨i.val + 1, hi⟩) ∈ invSet π := by
+      have hsub : invSet (Equiv.swap i ⟨i.val + 1, hi⟩) ⊆ invSet π := mem_lowerInterval.mp hum
+      rw [invSet_swap_adj, Finset.singleton_subset_iff] at hsub
+      exact hsub
+    have hi_des : i ∈ valDescentSet π := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi, hinv⟩
+    have hdeg' : valDescentUpDeg π i = d := by
+      rw [← rank1UpDegree_swap_adj hi hinv]; exact hdeg
+    exact ⟨i, Finset.mem_filter.mpr ⟨hi_des, hdeg'⟩, rfl⟩
+
+/-- **Refined Rank-1 Atom Up-Degree Profile Obstruction for Poset Self-Duality**:
+if `Λ_π = [id, π]_R` is self-dual as a poset (`Λ_π ≅ Λ_π^{op}`), then for every `d : ℕ`,
+`valDescentUpDegCount π d = valDescentUpDegCount π⁻¹ d`.
+This strictly refines `adjPosDescentCount_eq_val_of_isSelfDualLowerInterval` and resolves
+cases where `adjPosDescentCount π = adjValDescentCount π` (such as `muPerm 1` and `alphaPerm 2`). -/
+public theorem valDescentUpDegCount_eq_inv_of_isSelfDualLowerInterval {π : Perm (Fin n)}
+    (hsd : IsSelfDualLowerInterval π) (d : ℕ) :
+    valDescentUpDegCount π d = valDescentUpDegCount π⁻¹ d := by
+  rw [← rank1UpDegreeCount_eq_valDescentUpDegCount,
+    ← rank1UpDegreeCount_eq_valDescentUpDegCount]
+  exact rank1UpDegreeCount_eq_inv_of_isSelfDualLowerInterval hsd d
+
+/-- Computable Boolean predicate deciding whether `i ∈ valDescentSet π`. -/
+public def valDescentB {n : ℕ} (π : Perm (Fin n)) (i : Fin n) : Bool :=
+  if hi : i.val + 1 < n then decide (π.symm ⟨i.val + 1, hi⟩ < π.symm i) else false
+
+private lemma mem_valDescentSet_iff_valDescentB {n : ℕ} (π : Perm (Fin n)) (i : Fin n) :
+    i ∈ valDescentSet π ↔ valDescentB π i = true := by
+  unfold valDescentSet valDescentB
+  rw [Finset.mem_filter]
+  by_cases hi : i.val + 1 < n
+  · constructor
+    · rintro ⟨_, _, hmem⟩
+      rw [mem_invSet_mk] at hmem
+      simp only [hi, ↓reduceDIte, decide_eq_true_eq]
+      exact hmem.2
+    · intro h
+      simp only [hi, ↓reduceDIte, decide_eq_true_eq] at h
+      refine ⟨Finset.mem_univ _, hi, ?_⟩
+      rw [mem_invSet_mk]
+      exact ⟨Fin.lt_def.mpr (by dsimp; omega), h⟩
+  · simp [hi]
+
+/-- Computable Boolean predicate deciding whether `i ∈ adjValDescentSet π`. -/
+public def adjValDescentB {n : ℕ} (π : Perm (Fin n)) (i : Fin n) : Bool :=
+  if hi : i.val + 2 < n then
+    decide (π.symm ⟨i.val + 1, by omega⟩ < π.symm i ∧
+      π.symm ⟨i.val + 2, hi⟩ < π.symm ⟨i.val + 1, by omega⟩)
+  else false
+
+private lemma mem_adjValDescentSet_iff_adjValDescentB {n : ℕ} (π : Perm (Fin n)) (i : Fin n) :
+    i ∈ adjValDescentSet π ↔ adjValDescentB π i = true := by
+  unfold adjValDescentSet adjValDescentB
+  rw [Finset.mem_filter]
+  by_cases hi : i.val + 2 < n
+  · constructor
+    · rintro ⟨_, _, h1, h2⟩
+      rw [mem_invSet_mk] at h1 h2
+      simp only [hi, ↓reduceDIte, decide_eq_true_eq]
+      exact ⟨h1.2, h2.2⟩
+    · intro h
+      simp only [hi, ↓reduceDIte, decide_eq_true_eq] at h
+      refine ⟨Finset.mem_univ _, hi, ?_, ?_⟩
+      · rw [mem_invSet_mk]; exact ⟨Fin.lt_def.mpr (by dsimp; omega), h.1⟩
+      · rw [mem_invSet_mk]; exact ⟨Fin.lt_def.mpr (by dsimp; omega), h.2⟩
+  · simp [hi]
+
+/-- Computable number of adjacent value-descent pairs of `π` (`= adjValDescentCount π`). -/
+public def adjValDescentCountB {n : ℕ} (π : Perm (Fin n)) : ℕ :=
+  ((Finset.univ : Finset (Fin n)).filter fun i ↦ adjValDescentB π i).card
+
+public lemma adjValDescentCount_eq_adjValDescentCountB {n : ℕ} (π : Perm (Fin n)) :
+    adjValDescentCount π = adjValDescentCountB π := by
+  classical
+  unfold adjValDescentCount adjValDescentCountB
+  congr 1
+  ext i
+  simp [mem_adjValDescentSet_iff_adjValDescentB]
+
+private lemma ite_exists_eq_dite_ite {R P : Prop} {Q : P → Prop}
+    [Decidable R] [Decidable P] [∀ h, Decidable (Q h)]
+    (hiff : R ↔ ∃ h : P, Q h) :
+    (if R then (1 : ℕ) else 0) = (if h : P then if Q h then 1 else 0 else 0) := by
+  by_cases hp : P
+  · by_cases hq : Q hp
+    · have hr : R := hiff.mpr ⟨hp, hq⟩
+      simp [hp, hq, hr]
+    · have hnr : ¬ R := fun hr ↦ hq (hiff.mp hr).2
+      simp [hp, hq, hnr]
+  · have hnr : ¬ R := fun hr ↦ hp (hiff.mp hr).1
+    simp [hp, hnr]
+
+/-- Computable `valDescentUpDeg π i` avoiding `O(n^4)` `invSet` construction. -/
+public def valDescentUpDegB {n : ℕ} (π : Perm (Fin n)) (i : Fin n) : ℕ :=
+  ((Finset.univ : Finset (Fin n)).filter fun k ↦
+      valDescentB π k && decide (i.val + 2 ≤ k.val ∨ k.val + 2 ≤ i.val)).card +
+  (if hi : i.val + 2 < n then
+      if π.symm ⟨i.val + 2, hi⟩ < π.symm i then 1 else 0 else 0) +
+  (if hi : 0 < i.val ∧ i.val + 1 < n then
+      if π.symm ⟨i.val + 1, hi.2⟩ < π.symm ⟨i.val - 1, by omega⟩ then 1 else 0 else 0)
+
+private lemma valDescentUpDeg_eq_valDescentUpDegB {n : ℕ} (π : Perm (Fin n)) (i : Fin n) :
+    valDescentUpDeg π i = valDescentUpDegB π i := by
+  classical
+  unfold valDescentUpDeg valDescentUpDegB
+  have h1 : ((valDescentSet π).filter fun k ↦ i.val + 2 ≤ k.val ∨ k.val + 2 ≤ i.val) =
+      (Finset.univ : Finset (Fin n)).filter fun k ↦
+        valDescentB π k && decide (i.val + 2 ≤ k.val ∨ k.val + 2 ≤ i.val) := by
+    ext k
+    simp [mem_valDescentSet_iff_valDescentB]
+  have h2 : (if ∃ hi : i.val + 2 < n, (i, ⟨i.val + 2, hi⟩) ∈ invSet π then 1 else 0) =
+      (if hi : i.val + 2 < n then
+        if π.symm ⟨i.val + 2, hi⟩ < π.symm i then 1 else 0 else 0) :=
+    ite_exists_eq_dite_ite ⟨fun ⟨hi, hmem⟩ ↦ ⟨hi, (mem_invSet_mk.mp hmem).2⟩,
+      fun ⟨hi, hlt⟩ ↦ ⟨hi, mem_invSet_mk.mpr ⟨Fin.lt_def.mpr (by dsimp; omega), hlt⟩⟩⟩
+  have h3 : (if ∃ hi : 0 < i.val ∧ i.val + 1 < n,
+        (⟨i.val - 1, by omega⟩, ⟨i.val + 1, hi.2⟩) ∈ invSet π then 1 else 0) =
+      (if hi : 0 < i.val ∧ i.val + 1 < n then
+        if π.symm ⟨i.val + 1, hi.2⟩ < π.symm ⟨i.val - 1, by omega⟩ then 1 else 0 else 0) :=
+    ite_exists_eq_dite_ite ⟨fun ⟨hi, hmem⟩ ↦ ⟨hi, (mem_invSet_mk.mp hmem).2⟩,
+      fun ⟨hi, hlt⟩ ↦ ⟨hi, mem_invSet_mk.mpr
+        ⟨Fin.lt_def.mpr (by dsimp; have := hi.1; omega), hlt⟩⟩⟩
+  rw [h1, h2, h3]
+
+/-- Computable `valDescentUpDegCount π d`. -/
+public def valDescentUpDegCountB {n : ℕ} (π : Perm (Fin n)) (d : ℕ) : ℕ :=
+  ((Finset.univ : Finset (Fin n)).filter fun i ↦
+      valDescentB π i && decide (valDescentUpDegB π i = d)).card
+
+public lemma valDescentUpDegCount_eq_valDescentUpDegCountB {n : ℕ} (π : Perm (Fin n)) (d : ℕ) :
+    valDescentUpDegCount π d = valDescentUpDegCountB π d := by
+  classical
+  unfold valDescentUpDegCount valDescentUpDegCountB
+  congr 1
+  ext i
+  simp [mem_valDescentSet_iff_valDescentB, valDescentUpDeg_eq_valDescentUpDegB]
+
+/-- Decidable certificate for non-self-duality via `adjValDescentCountB` mismatch (`π` vs `π⁻¹`). -/
+public theorem not_isSelfDualLowerInterval_of_adjValDescentCountB_ne {n : ℕ} {π : Perm (Fin n)}
+    (h : adjValDescentCountB π⁻¹ ≠ adjValDescentCountB π) :
+    ¬ IsSelfDualLowerInterval π := by
+  intro hsd
+  have heq := adjPosDescentCount_eq_val_of_isSelfDualLowerInterval hsd
+  unfold adjPosDescentCount at heq
+  rw [adjValDescentCount_eq_adjValDescentCountB, adjValDescentCount_eq_adjValDescentCountB] at heq
+  exact h heq
+
+/-- Decidable certificate for non-self-duality via rank-1 up-degree profile mismatch (`π` vs `π⁻¹`). -/
+public theorem not_isSelfDualLowerInterval_of_valDescentUpDegCountB_ne {n : ℕ} {π : Perm (Fin n)}
+    (d : ℕ) (h : valDescentUpDegCountB π d ≠ valDescentUpDegCountB π⁻¹ d) :
+    ¬ IsSelfDualLowerInterval π := by
+  intro hsd
+  have heq := valDescentUpDegCount_eq_inv_of_isSelfDualLowerInterval hsd d
+  rw [valDescentUpDegCount_eq_valDescentUpDegCountB,
+    valDescentUpDegCount_eq_valDescentUpDegCountB] at heq
+  exact h heq
 
 end WeakBruhat

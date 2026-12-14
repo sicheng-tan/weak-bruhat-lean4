@@ -20,7 +20,8 @@ Main theorems proved with zero `sorry`, zero `native_decide`, standard axioms on
   `insertFin` peeling bijection onto `lowerInterval (spiralPerm k)` and `rhoSum_eq_prod_qInt`:
   $$F(\Lambda_{\rho_k}, q) = [2k+2]_q \prod_{j=0}^{k-1} [2j+4]_q
     = [4]_q [6]_q \cdots [2k]_q [2k+2]_q^2.$$
-* `isSimple_rhoPerm` (`k ≥ 1`), `not_involution_rhoPerm` (`k ≥ 2`), `not_rcInvolution_rhoPerm`,
+* `isSimple_rhoPerm` (`k ≥ 1`), `not_isSeparable_rhoPerm` (`k ≥ 1`), `not_involution_rhoPerm` (`k ≥ 2`),
+  `not_rcInvolution_rhoPerm`,
   `not_isSelfDualLowerInterval_rhoPerm` (`k ≥ 2`, via `adjPosDescentCount = k - 1 ≠ 0 = adjValDescentCount`).
 * `isCyclotomicProduct_rhoPerm`, `isRankSymmetric_rhoPerm`, `isRankSymmetricUnimodal_rhoPerm`.
 * `not_dividesQFact_rhoPerm` (`k ≥ 2`): `Φ_{2k+2}^2 ∣ F(Λ_{ρ_k}, q)` while `Φ_{2k+2}^2 ∤ [2k+3]!_q`.
@@ -247,6 +248,11 @@ public theorem isSimple_rhoPerm {k : ℕ} (hk : 1 ≤ k) : IsSimple (rhoPerm k) 
           have h1_in := (hmem k (by omega)).mpr (by
             rw [rhoPerm_apply_val]; simp only [lt_irrefl, ↓reduceIte]; omega)
           omega
+
+/-- `rhoPerm k` is NOT separable for any `k ≥ 1` (`2k + 3 ≥ 5 ≥ 4` and simple). -/
+public theorem not_isSeparable_rhoPerm {k : ℕ} (hk : 1 ≤ k) :
+    ¬ IsSeparable (rhoPerm k) :=
+  not_isSeparable_of_isSimple (by omega) (isSimple_rhoPerm hk)
 
 /-- `rhoPerm k` is NOT an involution for any `k ≥ 2`. -/
 public theorem not_involution_rhoPerm {k : ℕ} (hk : 2 ≤ k) :

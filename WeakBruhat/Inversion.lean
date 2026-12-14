@@ -33,12 +33,12 @@ variable {n : ℕ}
 
 /-- Value-recorded inversion set of a permutation `π : Perm (Fin n)`:
 pairs `(a, b)` with `a < b` such that `b` appears before `a` in the one-line notation of `π`. -/
-public noncomputable def invSet (π : Perm (Fin n)) : Finset (Fin n × Fin n) :=
+public def invSet (π : Perm (Fin n)) : Finset (Fin n × Fin n) :=
   Finset.univ.filter fun p : Fin n × Fin n ↦
     decide (p.1.val < p.2.val ∧ (π.symm p.1).val > (π.symm p.2).val)
 
 /-- Coxeter / inversion length `ℓ(π)`. -/
-public noncomputable def length (π : Perm (Fin n)) : ℕ := (invSet π).card
+public def length (π : Perm (Fin n)) : ℕ := (invSet π).card
 
 /-- Longest element `w₀` in `S_n`, sending `i ↦ n - 1 - i`. -/
 public def reversePerm : Perm (Fin n) :=

@@ -639,6 +639,87 @@ public def IsSimple {n : ℕ} (π : Perm (Fin n)) : Prop :=
   ∀ (i j lo : ℕ), i < j → j < n → j - i + 1 < n →
     ¬ (∀ t : Fin n, (i ≤ t.val ∧ t.val ≤ j) ↔ (lo ≤ (π t).val ∧ (π t).val ≤ lo + (j - i)))
 
+private lemma separatingTree_pos {n : ℕ} : SeparatingTree n → 0 < n
+  | .leaf => by omega
+  | .directSum t₁ t₂ => Nat.add_pos_left (separatingTree_pos t₁) _
+  | .skewSum t₁ t₂ => Nat.add_pos_left (separatingTree_pos t₁) _
+
+/-- Every simple permutation of size `n ≥ 4` is non-separable (`¬ IsSeparable π`). -/
+public theorem not_isSeparable_of_isSimple {n : ℕ} (hn : 4 ≤ n) {π : Perm (Fin n)}
+    (hsim : IsSimple π) : ¬ IsSeparable π := by
+  intro hsep
+  obtain ⟨t, ht⟩ := exists_separatingTree (by omega) hsep
+  rw [← ht] at hsim
+  cases t with
+  | leaf => omega
+  | @directSum a b t₁ t₂ =>
+    have ha : 0 < a := separatingTree_pos t₁
+    have hb : 0 < b := separatingTree_pos t₂
+    dsimp [SeparatingTree.toPerm] at hsim
+    rcases (by omega : 2 ≤ a ∨ 2 ≤ b) with ha2 | hb2
+    · refine hsim 0 (a - 1) 0 (by omega) (by omega) (by omega) fun x ↦ ?_
+      refine Fin.addCases (fun i ↦ ?_) (fun j ↦ ?_) x
+      · have hi : i.val ≤ a - 1 := by omega
+        have hvi : ((directSumPerm t₁.toPerm t₂.toPerm) (Fin.castAdd b i)).val ≤ a - 1 := by
+          rw [directSumPerm_castAdd]; simp only [Fin.val_castAdd]; omega
+        simp only [Fin.val_castAdd, Nat.zero_le, true_and, Nat.zero_add, Nat.sub_zero]
+        exact ⟨fun _ ↦ hvi, fun _ ↦ hi⟩
+      · have hj : ¬ a + j.val ≤ a - 1 := by omega
+        have hvj : ¬ ((directSumPerm t₁.toPerm t₂.toPerm) (Fin.natAdd a j)).val ≤ a - 1 := by
+          rw [directSumPerm_natAdd]; simp only [Fin.val_natAdd]; omega
+        simp only [Fin.val_natAdd, Nat.zero_le, true_and, Nat.zero_add, Nat.sub_zero]
+        exact ⟨fun h ↦ (hj h).elim, fun h ↦ (hvj h).elim⟩
+    · refine hsim a (a + b - 1) a (by omega) (by omega) (by omega) fun x ↦ ?_
+      refine Fin.addCases (fun i ↦ ?_) (fun j ↦ ?_) x
+      · have hi : ¬ a ≤ i.val := by omega
+        have hvi : ¬ a ≤ ((directSumPerm t₁.toPerm t₂.toPerm) (Fin.castAdd b i)).val := by
+          rw [directSumPerm_castAdd]; simp only [Fin.val_castAdd]; omega
+        simp only [Fin.val_castAdd]
+        exact ⟨fun h ↦ (hi h.1).elim, fun h ↦ (hvi h.1).elim⟩
+      · have hj1 : a ≤ a + j.val := by omega
+        have hj2 : a + j.val ≤ a + b - 1 := by omega
+        have hvj1 : a ≤ ((directSumPerm t₁.toPerm t₂.toPerm) (Fin.natAdd a j)).val := by
+          rw [directSumPerm_natAdd]; simp only [Fin.val_natAdd]; omega
+        have hvj2 : ((directSumPerm t₁.toPerm t₂.toPerm) (Fin.natAdd a j)).val ≤
+            a + (a + b - 1 - a) := by
+          rw [directSumPerm_natAdd]; simp only [Fin.val_natAdd]; omega
+        simp only [Fin.val_natAdd]
+        exact ⟨fun _ ↦ ⟨hvj1, hvj2⟩, fun _ ↦ ⟨hj1, hj2⟩⟩
+  | @skewSum a b t₁ t₂ =>
+    have ha : 0 < a := separatingTree_pos t₁
+    have hb : 0 < b := separatingTree_pos t₂
+    dsimp [SeparatingTree.toPerm] at hsim
+    rcases (by omega : 2 ≤ a ∨ 2 ≤ b) with ha2 | hb2
+    · refine hsim 0 (a - 1) b (by omega) (by omega) (by omega) fun x ↦ ?_
+      refine Fin.addCases (fun i ↦ ?_) (fun j ↦ ?_) x
+      · have hi : i.val ≤ a - 1 := by omega
+        have hvi1 : b ≤ ((skewSumPerm t₁.toPerm t₂.toPerm) (Fin.castAdd b i)).val := by
+          rw [skewSumPerm_castAdd]; simp
+        have hvi2 : ((skewSumPerm t₁.toPerm t₂.toPerm) (Fin.castAdd b i)).val ≤ b + (a - 1) := by
+          rw [skewSumPerm_castAdd]; simp; omega
+        simp only [Fin.val_castAdd, Nat.zero_le, true_and, Nat.sub_zero]
+        exact ⟨fun _ ↦ ⟨hvi1, hvi2⟩, fun _ ↦ hi⟩
+      · have hj : ¬ a + j.val ≤ a - 1 := by omega
+        have hvj : ¬ b ≤ ((skewSumPerm t₁.toPerm t₂.toPerm) (Fin.natAdd a j)).val := by
+          rw [skewSumPerm_natAdd]; simp
+        simp only [Fin.val_natAdd, Nat.zero_le, true_and, Nat.sub_zero]
+        exact ⟨fun h ↦ (hj h).elim, fun h ↦ (hvj h.1).elim⟩
+    · refine hsim a (a + b - 1) 0 (by omega) (by omega) (by omega) fun x ↦ ?_
+      refine Fin.addCases (fun i ↦ ?_) (fun j ↦ ?_) x
+      · have hi : ¬ a ≤ i.val := by omega
+        have hvi : ¬ ((skewSumPerm t₁.toPerm t₂.toPerm) (Fin.castAdd b i)).val ≤
+            0 + (a + b - 1 - a) := by
+          rw [skewSumPerm_castAdd]; simp; omega
+        simp only [Fin.val_castAdd]
+        exact ⟨fun h ↦ (hi h.1).elim, fun h ↦ (hvi h.2).elim⟩
+      · have hj1 : a ≤ a + j.val := by omega
+        have hj2 : a + j.val ≤ a + b - 1 := by omega
+        have hvj : ((skewSumPerm t₁.toPerm t₂.toPerm) (Fin.natAdd a j)).val ≤
+            0 + (a + b - 1 - a) := by
+          rw [skewSumPerm_natAdd]; simp; omega
+        simp only [Fin.val_natAdd, Nat.zero_le, true_and]
+        exact ⟨fun _ ↦ hvj, fun _ ↦ ⟨hj1, hj2⟩⟩
+
 /-- The infinite spiral simple permutation
 `σ_k = (2, 4, 6, ..., 2k, 1, 2k+1, 2k-1, ..., 5, 3) ∈ S_{2k+1}`
 (0-indexed: `i < k ↦ 2*i + 1`, `i = k ↦ 0`, `k < i ↦ 2*(2*k - i + 1)`). -/

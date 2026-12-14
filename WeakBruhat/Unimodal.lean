@@ -17,7 +17,7 @@ standard axioms only) and applies it to establish positive infinite families for
 * `symmetricUnimodalPoly_mul`: if `p, q ∈ ℤ[X]` are nonnegative and symmetric unimodal
   (`p ≠ 0`, `q ≠ 0`), then `p * q` is symmetric unimodal.
 * `isRankSymmetricUnimodal_directSumPerm`: closure of `IsRankSymmetricUnimodal` under direct sum.
-* `isRankSymmetricUnimodal_of_qInt_prod`: any permutation whose `F(Λ_π, q)` is a product of
+* `symmetricUnimodalPoly_prod_qInt`: any permutation whose `F(Λ_π, q)` is a product of
   `q`-integers `[d]_q` (`d ≥ 1`) is rank-symmetric and rank-unimodal.
 * `isRankSymmetricUnimodal_omega24153` & `isRankSymmetricUnimodal_inflate24153Last`:
   the infinite non-separable family `24153[1,1,1,1,τ]` preserves `IsRankSymmetricUnimodal`.

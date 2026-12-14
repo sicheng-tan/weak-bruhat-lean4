@@ -11,8 +11,7 @@ public import WeakBruhat.TypeB.Basic
 
 This file formally disproves `AllLowerIntervalUnimodalConjectureB 9` (zero `sorry`, zero
 `native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]` only) using the
-Type-`B₉` shifted-Young witness discovered by Tier-2 subspace collapse in our RP-ACG
-exploration:
+Type-`B₉` shifted-Young witness:
 $$w_9^{-1} = (-9, -7, -5, -3, 1, 2, 4, 6, 8) \in B_9.$$
 
 Its lower right-weak Bruhat interval `Λ_{w_9}` has `210` elements and length `24 = 9 + 7 + 5 + 3`,

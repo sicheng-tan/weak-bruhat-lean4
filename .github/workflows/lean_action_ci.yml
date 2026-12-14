@@ -20,7 +20,10 @@ jobs:
           use-mathlib-cache: true
           use-github-cache: true
 
-      - name: Audit forbidden constructs (sorry / admit / axiom / native_decide)
+      - name: Verify zero-warning build
+        run: lake --wfail build WeakBruhat
+
+      - name: Audit forbidden constructs (sorry / admit / axiom / native_decide / unsafe / extern / sorryAx)
         run: |
           python3 - <<'PY'
           import pathlib, re, sys
@@ -65,7 +68,9 @@ jobs:
                           i += 1
               return "".join(out)
 
-          pat = re.compile(r"\b(sorry|admit|axiom|native_decide)\b")
+          pat = re.compile(
+              r"\b(sorry|admit|axiom|native_decide|implemented_by|extern|unsafe|partial|opaque|sorryAx|ofReduceBool|trustCompiler|skipKernelTC)\b"
+          )
           files = [pathlib.Path("WeakBruhat.lean")] + sorted(pathlib.Path("WeakBruhat").rglob("*.lean"))
           hits = []
           for f in files:
@@ -80,41 +85,50 @@ jobs:
           print(f"Static audit passed across {len(files)} Lean files: 0 forbidden constructs.")
           PY
 
-      - name: Verify kernel axioms (#print axioms)
+      - name: Verify kernel axioms (#print axioms + full-library reflection audit)
         run: |
           output=$(lake env lean --stdin < scripts/check_axioms.lean)
           echo "$output"
           python3 - "$output" <<'PY'
-          import sys
+          import re, sys
           out = sys.argv[1]
           expected = [
               "WeakBruhat.rankGen_mul_eq_qFact_of_separable",
               "WeakBruhat.rankGenLower_inflatePerm",
               "WeakBruhat.strict_hierarchy_26abc",
               "WeakBruhat.adjPosDescentCount_eq_val_of_isSelfDualLowerInterval",
+              "WeakBruhat.valDescentUpDegCount_eq_inv_of_isSelfDualLowerInterval",
+              "WeakBruhat.not_isSeparable_of_isSimple",
               "WeakBruhat.exists_simple_nonSelfDual_rankSymmetric_unimodal_dividesQFact_of_ge_seven",
               "WeakBruhat.rankGenLower_genSpiralPerm",
               "WeakBruhat.rankGenLower_muPerm",
+              "WeakBruhat.not_isSelfDualLowerInterval_muPerm",
+              "WeakBruhat.not_isSelfDualLowerInterval_alphaPerm",
               "WeakBruhat.not_isCyclotomicProduct_perm2614753",
               "WeakBruhat.not_isCyclotomicProduct_omega4Perm_of_prime_dvd",
+              "WeakBruhat.exists_infinitely_many_not_isCyclotomicProduct_omega4Perm",
               "WeakBruhat.not_allLowerIntervalUnimodalConjecture_12",
               "WeakBruhat.rankGenB_mul_eq_poincareB_of_separatingTreeB",
               "WeakBruhat.eval_neg_one_nonneg_of_isCyclotomicProduct_qInt_two_mul",
               "WeakBruhat.b3_polynomial_set_separation",
               "WeakBruhat.isRankSymmetricUnimodalB_invFamilyI",
               "WeakBruhat.strict_hierarchy_26B",
+              "WeakBruhat.hierarchyB_two_exact",
               "WeakBruhat.not_allLowerIntervalUnimodalConjectureB_9",
           ]
           allowed = {"propext", "Classical.choice", "Quot.sound"}
           for thm in expected:
-              prefix = f"'{thm}' depends on axioms: ["
-              lines = [l.strip() for l in out.splitlines() if l.strip().startswith(prefix)]
-              if not lines:
+              no_ax = f"'{thm}' does not depend on any axioms"
+              if any(l.strip() == no_ax for l in out.splitlines()):
+                  continue
+              m = re.search(re.escape(f"'{thm}' depends on axioms: [") + r"([^\]]*)\]", out)
+              if not m:
                   sys.exit(f"Missing axiom report for {thm}")
-              axioms_str = lines[0][len(prefix):].rstrip("]")
-              axioms = {a.strip() for a in axioms_str.split(",") if a.strip()}
+              axioms = {a.strip() for a in m.group(1).split(",") if a.strip()}
               extra = axioms - allowed
               if extra:
                   sys.exit(f"Unexpected axioms for {thm}: {sorted(extra)}")
-          print(f"All {len(expected)} flagship theorems verified: only standard axioms [propext, Classical.choice, Quot.sound].")
+          if "Full-library axiom audit passed:" not in out:
+              sys.exit("Missing full-library axiom audit confirmation line.")
+          print(f"All {len(expected)} flagship theorems + full library verified: only standard axioms [propext, Classical.choice, Quot.sound].")
           PY

@@ -1,9 +1,12 @@
+import Lean
 import WeakBruhat
 
 /-!
-# Axiom audit for flagship theorems in `weak-bruhat-lean4`
+# Axiom audit for `weak-bruhat-lean4`
 
-Every declaration checked below must depend strictly on Lean's standard axioms
+Every declaration checked below — both the 22 flagship theorems printed via
+`#print axioms` and every theorem/lemma across all `WeakBruhat*` modules audited via
+`Lean.collectAxioms` — must depend strictly on Lean's standard axioms
 `[propext, Classical.choice, Quot.sound]` (no `sorryAx`, no `Lean.ofReduceBool` / `native_decide`).
 -/
 
@@ -16,11 +19,16 @@ Every declaration checked below must depend strictly on Lean's standard axioms
 
 -- Type A_n: Universal Self-Duality Obstruction & Simple Non-Self-Dual Infinite Families
 #print axioms WeakBruhat.adjPosDescentCount_eq_val_of_isSelfDualLowerInterval
+#print axioms WeakBruhat.valDescentUpDegCount_eq_inv_of_isSelfDualLowerInterval
+#print axioms WeakBruhat.not_isSeparable_of_isSimple
 #print axioms WeakBruhat.exists_simple_nonSelfDual_rankSymmetric_unimodal_dividesQFact_of_ge_seven
 #print axioms WeakBruhat.rankGenLower_genSpiralPerm
 #print axioms WeakBruhat.rankGenLower_muPerm
+#print axioms WeakBruhat.not_isSelfDualLowerInterval_muPerm
+#print axioms WeakBruhat.not_isSelfDualLowerInterval_alphaPerm
 #print axioms WeakBruhat.not_isCyclotomicProduct_perm2614753
 #print axioms WeakBruhat.not_isCyclotomicProduct_omega4Perm_of_prime_dvd
+#print axioms WeakBruhat.exists_infinitely_many_not_isCyclotomicProduct_omega4Perm
 
 -- Type A_n: Disproof of Universal Lower-Interval Unimodality (n = 12)
 #print axioms WeakBruhat.not_allLowerIntervalUnimodalConjecture_12
@@ -31,4 +39,30 @@ Every declaration checked below must depend strictly on Lean's standard axioms
 #print axioms WeakBruhat.b3_polynomial_set_separation
 #print axioms WeakBruhat.isRankSymmetricUnimodalB_invFamilyI
 #print axioms WeakBruhat.strict_hierarchy_26B
+#print axioms WeakBruhat.hierarchyB_two_exact
 #print axioms WeakBruhat.not_allLowerIntervalUnimodalConjectureB_9
+
+open Lean in
+#eval show Lean.Elab.Command.CommandElabM Unit from do
+  let env ← getEnv
+  let modNames := env.header.moduleNames
+  let allowed : NameSet :=
+    NameSet.empty.insert ``propext |>.insert ``Classical.choice |>.insert ``Quot.sound
+  let count ← Elab.Command.liftCoreM do
+    let mut checked : Nat := 0
+    for (name, cinfo) in env.constants do
+      match cinfo with
+      | .thmInfo _ =>
+        match env.getModuleIdxFor? name with
+        | some modIdx =>
+          let modName := modNames[modIdx]!
+          if modName == `WeakBruhat || modName.getRoot == `WeakBruhat then
+            let axioms ← collectAxioms name
+            for ax in axioms do
+              if !allowed.contains ax then
+                throwError "Forbidden axiom `{ax}` used in theorem `{name}` (module `{modName}`)"
+            checked := checked + 1
+        | none => pure ()
+      | _ => pure ()
+    pure checked
+  IO.println s!"Full-library axiom audit passed: {count} theorems verified."
