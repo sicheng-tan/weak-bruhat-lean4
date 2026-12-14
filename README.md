@@ -7,10 +7,10 @@ A standalone, **zero-`sorry`**, **zero-`native_decide`** Lean 4 / Mathlib formal
 | Metric | Value |
 | --- | --- |
 | **Lean / Mathlib** | `leanprover/lean4:v4.35.0` / `mathlib4 @ v4.35.0` |
-| **Lean Modules** | 29 files (`WeakBruhat.lean`, `WeakBruhat/PolyUnimodal.lean`, 23 Type-$A$ modules, 4 Type-$B$ modules) |
-| **Lines of Lean 4** | 36,057 lines |
-| **Theorems & Lemmas** | 974 machine-checked theorems & lemmas |
-| **Trust Boundary** | **0 `sorry`**, **0 `admit`**, **0 `native_decide`**, **0 warnings** (`--wfail`); 22 flagship `#print axioms` + full-library `Lean.collectAxioms` audit strictly `[propext, Classical.choice, Quot.sound]` |
+| **Lean Modules** | 52 files including the root module and 22 modules under `TypeB/` |
+| **Lines of Lean 4** | 39,025 lines |
+| **Theorems & Lemmas** | 1,181 machine-checked theorems & lemmas |
+| **Trust Boundary** | **0 `sorry`**, **0 `admit`**, **0 `native_decide`**, **0 warnings** (`--wfail`). The 32 flagship `#print axioms` checks and the full-library `Lean.collectAxioms` audit allow only `[propext, Classical.choice, Quot.sound]` |
 
 ---
 
@@ -50,8 +50,8 @@ A standalone, **zero-`sorry`**, **zero-`native_decide`** Lean 4 / Mathlib formal
     - $26_B(b) \subsetneq 26_B(c)$ for **all $n \ge 2$** (`chainZ m`);
     - $\mathrm{Splits}_B \subsetneq 26_B(b)$ for **all $n \ge 3$** (`nonSepDivY m`), plus `b3_polynomial_set_separation` proving that **no** splitting element $u \in B_3$ realizes the polynomial $[3]_q(1+q^2)$ of `permB3PolySep = (3,-2,1)`;
     - $26_B(c) \subsetneq 26_B(a)$ for **all $n \ge 4$** via the growing-degree rank-unimodal involution family `invFamilyI m` whose generating polynomial satisfies $F(-1) = 0$ yet fails the $\Phi_2$-quotient obstruction ($Q_m(-1) = -(m^2 + 3m + 1) < 0$).
-- **Certified Type-$B$ Disproof of Universal Lower-Interval Unimodality ($n = 9$)** ([`WeakBruhat/TypeB/UnimodalRefutation.lean`](WeakBruhat/TypeB/UnimodalRefutation.lean)):
-  Kernel-verified disproof `not_allLowerIntervalUnimodalConjectureB_9` via the 210-element shifted-Young interval $\Lambda_{\mathrm{permB9}}$ (strict partition $(9,7,5,3)$), exhibiting the strict valley $[q^{16}, q^{17}, q^{18}] = (17, 16, 17)$ with zero `native_decide`.
+- **[Two sharp unimodality thresholds for signed weak intervals](docs/UNIMODALITY_THRESHOLDS.md)**. Every nonempty weak interval in $B_n$ is unimodal exactly when $n \le 5$. Every rank-symmetric one is unimodal exactly when $n \le 7$.
+  The first asymmetric counterexample occurs in $B_6$, with coefficients $9,8,9$. A signed involution in $B_8$ gives a symmetric interval with central coefficients $19,18,19$. Both examples persist at all higher ranks. The [shifted Young interval in $B_9$](WeakBruhat/TypeB/UnimodalRefutation.lean) gives another counterexample.
 
 ---
 
@@ -64,9 +64,11 @@ lake exe cache get
 lake build WeakBruhat
 ```
 
+The default build includes the checks in $B_5$ and $B_7$. The [proof guide](docs/UNIMODALITY_THRESHOLDS.md#checking-the-proofs) lists the smaller targets for reviewing just the two counterexamples.
+
 ### Axiom Audit
 
-Run the bundled axiom-verification script covering 22 flagship `#print axioms` checks plus a full-library `Lean.collectAxioms` reflection scan over every theorem/lemma across all 29 Lean files:
+Run the 32 named axiom checks and the `Lean.collectAxioms` scan over all theorems in the 52 library modules.
 
 ```bash
 lake env lean --stdin < scripts/check_axioms.lean
@@ -94,6 +96,7 @@ Every theorem in the library depends strictly on Lean's standard axioms `[propex
 │   ├── Family24153*.lean            # 1-param, mid-block, and 3-param master 24153 families
 │   ├── StrictChain.lean             # Unified Type-A strict hierarchy theorem
 │   ├── Unimodal.lean                # Stanley–Andrews convolution & unimodal infinite families
+│   ├── Intervals.lean               # Rank-preserving translation of signed weak intervals
 │   ├── UnimodalRefutation.lean      # Certified n = 12 Type-A non-unimodal counterexample
 │   ├── SelfDual.lean                # Universal poset self-duality obstructions (covering-edge & rank-1 profile)
 │   ├── SpiralFamily.lean            # IsSimple → ¬IsSeparable, spiral σ_k, r-slices, moments, telescoping sums
@@ -108,11 +111,14 @@ Every theorem in the library depends strictly on Lean's standard axioms `[propex
 │       ├── Basic.lean               # Hyperoctahedral group B_n, weak order, Poincaré poly
 │       ├── Separable.lean           # Type-B separating trees & Problem 26(d) splitting theorem
 │       ├── Hierarchy.lean           # Φ_2-quotient obstruction, B_0/B_1/B_2 collapse & Type-B hierarchy
+│       ├── UnimodalThreshold.lean   # First failure in B₆ for all and asymmetric intervals
+│       ├── RankSymUnimodalSeven.lean  # First failure in B₈ under rank symmetry
 │       └── UnimodalRefutation.lean  # Certified n = 9 Type-B non-unimodal counterexample
 ├── docs/
+│   ├── UNIMODALITY_THRESHOLDS.md    # Signed interval proofs and verification targets
 │   └── MATHEMATICAL_RESULTS.md      # Detailed mathematical summary & theorem catalog (Chinese)
 ├── scripts/
-│   └── check_axioms.lean            # Automated 22-theorem #print axioms + full-library collectAxioms audit
+│   └── check_axioms.lean            # Automated 32-theorem #print axioms + full-library collectAxioms audit
 ├── .github/workflows/lean_action_ci.yml         # CI (zero-warning build + forbidden-construct + axiom audits)
 ├── lakefile.toml
 ├── lean-toolchain

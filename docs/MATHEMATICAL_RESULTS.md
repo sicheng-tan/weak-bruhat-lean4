@@ -1,7 +1,7 @@
 # Weak Bruhat 区间形式化数学成果与理论空白梳理（Fan Wei 问题 #26）
 
 > [!NOTE]
-> **库规模与内核认证状态**：本目录及入口文件 [WeakBruhat.lean](../WeakBruhat.lean) 共计 **29 个 Lean 4 模块（含 `TypeB/` 子目录 4 个模块）、36,057 行代码、974 个 `theorem`/`lemma`（其中 Type $B_n$ 共 8,784 行、262 个定理/引理）**，全部通过 `lake --wfail build WeakBruhat` 零错零警告编译，**零 `sorry`、零 `admit`、零 `native_decide`**，全库公理审计仅依赖 Lean 标准公理 `[propext, Classical.choice, Quot.sound]`。
+> [WeakBruhat.lean](../WeakBruhat.lean) 汇集 52 个 Lean 4 模块，共 39,025 行、1,181 个显式 `theorem` 或 `lemma` 声明。[B 型单峰性证明指南](UNIMODALITY_THRESHOLDS.md) 列出两个精确界、首个反例与复核步骤。[全库公理审计](../scripts/check_axioms.lean) 逐一检查所有定理，只允许标准公理 `propext`、`Classical.choice` 和 `Quot.sound`。
 >
 > **学术严谨性声明**：本文档严格区分以下四类成果，避免把已有文献结果误报为新发现：
 > 1. **Tier A（填补理论空白 / 全新结构定理与显式无限族）**：直接推进 Fan Wei (2012) 问题 26(a)(b)(c) 开放刻画且未见于既有文献（Wei 2012、Gaetz–Gao 2020、Liu–Yu 2025）的系统结果；
@@ -280,7 +280,19 @@ $$F(\Lambda_\pi, q) := \sum_{u \in \Lambda_\pi} q^{\ell(u)} \in \mathbb{Z}[q], \
 - **Lean 模块与主定理**：[TypeB/UnimodalRefutation.lean](../WeakBruhat/TypeB/UnimodalRefutation.lean) — `not_unimodalPoly_rankGenLowerB_permB9`、`not_allLowerIntervalUnimodalConjectureB_9`
 - **数学陈述**：在 $B_9$ 中，取 $w_9^{-1} = (-9, -7, -5, -3, 1, 2, 4, 6, 8)$（满足 $\mathrm{diffInvSetB}(w_9) = \emptyset$），其下弱 Bruhat 区间 $\Lambda_{w_9}$ 共有 **210 个元素**、长度 24，且与严格分拆移位杨格（shifted Young lattice）区间 $\{\mu \text{ strict} \mid \mu \subseteq (9, 7, 5, 3)\}$ 构成精确保秩双射（$\ell_B(u) = \sum \mu_i$）。内核无 `native_decide` 计数认证：
   $$[q^{16}] F(\Lambda_{w_9}, q) = 17 > [q^{17}] F(\Lambda_{w_9}, q) = 16 < [q^{18}] F(\Lambda_{w_9}, q) = 17,$$
-  从而在 **$n = 9$**（比 Type $A_n$ 的 $n = 12$ 整整提前 3 阶，且规模更紧凑：210 元素 vs 330 元素）严格否证了 Type-$B$ 全下区间单峰性猜想 `AllLowerIntervalUnimodalConjectureB 9`。
+  这给出 $B_9$ 中的一个非单峰区间。更小的反例与精确界见下节。
+
+### C4. B 型弱序区间单峰性的两个精确界
+
+对任意非空弱序区间 $[u,v]$，从第零秩开始计数。[区间平移定理](../WeakBruhat/Intervals.lean) 把它的秩多项式化为 $[1,u^{-1}v]$ 的秩多项式。
+
+| $B_n$ 中要求单峰的区间 | 成立范围 | 首个反例的连续三个秩数 |
+| --- | --- | --- |
+| 所有区间 | $n\le5$ | $B_6$ 第 7 至 9 秩为 $9,8,9$ |
+| 仅秩不对称区间 | $n\le5$ | 同一个 $B_6$ 反例 |
+| 仅秩对称区间 | $n\le7$ | $B_8$ 第 10 至 12 秩为 $19,18,19$ |
+
+[无条件情形](../WeakBruhat/TypeB/UnimodalThreshold.lean)在 $B_5$ 覆盖所有 3,840 个上端点。[秩对称情形](../WeakBruhat/TypeB/RankSymUnimodalSeven.lean)在 $B_7$ 检查全部 645,120 个上端点的条件命题。追加正固定点保持整个秩多项式，因此正面结论传到所有较小阶，两个反例传到所有较大阶。特别地，$B_6$ 和 $B_7$ 中所有不单峰的区间都不具秩对称性。从 $B_8$ 起，每阶都有对称和非对称两类反例。
 
 ---
 
@@ -298,11 +310,11 @@ $$F(\Lambda_\pi, q) := \sum_{u \in \Lambda_\pi} q^{\ell(u)} \in \mathbb{Z}[q], \
 
 ---
 
-## 5. 全库模块与主定理总览表（29 文件，36,057 行，974 个定理/引理）
+## 5. 主要模块与定理总览（全库 52 个文件，39,025 行，1,181 个定理或引理）
 
 | 模块文件 | 行数 | 创新层级 | 核心已认证定理 |
 | :--- | ---: | :---: | :--- |
-| [WeakBruhat.lean](../WeakBruhat.lean) | 150 | 入口 | 全库统一导入与文档总纲 |
+| [WeakBruhat.lean](../WeakBruhat.lean) | 155 | 入口 | 全库统一导入与文档总纲 |
 | [PolyUnimodal.lean](../WeakBruhat/PolyUnimodal.lean) | 292 | Tier D | 独立回文与单峰序列/多项式原语（`FlagMajor` 命名空间：`UnimodalPoly`、`PalindromicPoly`、`SymmetricUnimodalPoly`） |
 | [Inversion.lean](../WeakBruhat/Inversion.lean) | 265 | Tier D | 逆序集、长度、$w_0$ 反演与补长公式（可计算 `invSet` / `length`） |
 | [WeakOrder.lean](../WeakBruhat/WeakOrder.lean) | 198 | Tier D | 弱 Bruhat 偏序、反同构、$w_0$-共轭与上下区间对偶 |
@@ -331,12 +343,15 @@ $$F(\Lambda_\pi, q) := \sum_{u \in \Lambda_\pi} q^{\ell(u)} \in \mathbb{Z}[q], \
 | [TypeB/Separable.lean](../WeakBruhat/TypeB/Separable.lean) | 2,863 | **Tier D** | **`crossPolyB_mul_poincareB_mul_qFact`、`rankGenLowerB_directSumB`、`rankGenLowerB_skewSumB`、`rankGenB_mul_eq_poincareB_of_separatingTreeB`（26(d) 主定理）、`isCSSeparableB_of_separatingTreeB`** |
 | [TypeB/Hierarchy.lean](../WeakBruhat/TypeB/Hierarchy.lean) | 3,180 | **Tier A** | **`hierarchyB_collapse_zero`、`hierarchyB_two_exact`、`eval_neg_one_nonneg_of_isCyclotomicProduct_qInt_two_mul`（$\Phi_2$-商障碍）、`rankGenLowerB_chainZ`、`b3_polynomial_set_separation`、`rankGenLowerB_invFamilyI`、`isRankSymmetricUnimodalB_invFamilyI`、`strict_hierarchy_26B`** |
 | [TypeB/UnimodalRefutation.lean](../WeakBruhat/TypeB/UnimodalRefutation.lean) | 1,348 | **Tier C** | **`lengthB_permB9`、`coeff_rankGenLowerB_permB9_16/17/18`、`not_unimodalPoly_rankGenLowerB_permB9`、`not_allLowerIntervalUnimodalConjectureB_9`（$B_9$ 210 元素移位杨格内核反例）** |
+| [Intervals.lean](../WeakBruhat/Intervals.lean) | 95 | 区间归约 | `rankGenIntervalB_eq_lower` |
+| [TypeB/UnimodalThreshold.lean](../WeakBruhat/TypeB/UnimodalThreshold.lean) | 67 | B 型单峰性 | `allIntervalsUnimodalB_iff_le_five`、`nonsymmetricIntervalsUnimodalB_iff_le_five` |
+| [TypeB/RankSymUnimodalSeven.lean](../WeakBruhat/TypeB/RankSymUnimodalSeven.lean) | 81 | B 型秩对称单峰性 | `rankSymmetricUnimodal_allIntervalsB_iff_le_seven` |
 
 ---
 
 ## 6. 尚未攻克的理论前沿与剩余研究空白（Next Open Frontiers）
 
-在完成上述 36,057 行形式化、**100% 形式化闭环 $\mathfrak{S}_7$ 全部 7 条简单轨道（含轨道 #2 与轨道 #5/#6 的非自对偶与简单性全属性）、一般可分离核螺旋不变性定理、$\omega_4(m)$ 无条件无穷非分圆成员存在性，以及 Coxeter Type $B_n$（Problem #26(d)）完整分裂与严格包含链体系**之后，Problem #26 暴露出以下极具价值的**下一阶段未解前沿**：
+在完成上述形式化、**100% 形式化闭环 $\mathfrak{S}_7$ 全部 7 条简单轨道（含轨道 #2 与轨道 #5/#6 的非自对偶与简单性全属性）、一般可分离核螺旋不变性定理、$\omega_4(m)$ 无条件无穷非分圆成员存在性，以及 Coxeter Type $B_n$（Problem #26(d)）完整分裂与严格包含链体系**之后，Problem #26 暴露出以下极具价值的**下一阶段未解前沿**：
 
 1. **一般可分离核全家族推广（$\eta(\tau), \alpha(\tau), \mu(\tau)$）与 $n=9$ 新简单轨道挖掘**：
    `GenSpiralFamily.lean` 已完成了 $\Sigma(\tau)$ 与 $\rho(\tau)$ 对**所有可分离核 $\tau \in \mathfrak{S}_k$** 的严格 Lean 4 不变性证明，`MuFamily.lean` 已完成了 $\mu_k = \mu(\mathrm{id}_k)$ 的完整证明。下一步可直接将 `rankGenLower_genSpiralPerm_posZero_eq` 复用至一般 $\eta(\tau), \alpha(\tau)$，并把 `dyckSum` 可分离不变性推广至偶长螺旋核 $\varepsilon(\tau)$ 与 $\mu(\tau)$，同时在 $n=9$ 上对尚未归入螺旋体系的残差简单轨道展开新一轮自动猜想与剥离分析。

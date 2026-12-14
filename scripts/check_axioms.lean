@@ -4,7 +4,7 @@ import WeakBruhat
 /-!
 # Axiom audit for `weak-bruhat-lean4`
 
-Every declaration checked below — both the 22 flagship theorems printed via
+Every declaration checked below — both the flagship theorems printed via
 `#print axioms` and every theorem/lemma across all `WeakBruhat*` modules audited via
 `Lean.collectAxioms` — must depend strictly on Lean's standard axioms
 `[propext, Classical.choice, Quot.sound]` (no `sorryAx`, no `Lean.ofReduceBool` / `native_decide`).
@@ -41,6 +41,18 @@ Every declaration checked below — both the 22 flagship theorems printed via
 #print axioms WeakBruhat.strict_hierarchy_26B
 #print axioms WeakBruhat.hierarchyB_two_exact
 #print axioms WeakBruhat.not_allLowerIntervalUnimodalConjectureB_9
+
+-- Signed interval translation, witnesses, and both type B thresholds
+#print axioms WeakBruhat.rankGenIntervalB_eq_lower
+#print axioms WeakBruhat.allLowerIntervalUnimodalConjectureB_iff_le_five
+#print axioms WeakBruhat.allIntervalsUnimodalB_iff_le_five
+#print axioms WeakBruhat.exists_nonsymmetric_nonunimodalB_iff_ge_six
+#print axioms WeakBruhat.nonsymmetricIntervalsUnimodalB_iff_le_five
+#print axioms WeakBruhat.rankSymmetricUnimodalConjectureB_iff_le_seven
+#print axioms WeakBruhat.rankSymmetricUnimodal_allIntervalsB_iff_le_seven
+#print axioms WeakBruhat.exists_rankSymmetric_not_unimodalB_iff_ge_eight
+#print axioms WeakBruhat.rank_sequence_permB6
+#print axioms WeakBruhat.rank_sequence_permB8Valley
 
 open Lean in
 #eval show Lean.Elab.Command.CommandElabM Unit from do
